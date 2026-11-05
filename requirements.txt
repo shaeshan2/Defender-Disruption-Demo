@@ -1,0 +1,2 @@
+# Simulation and demo use only the Python standard library.
+# No GPU, internet connection, external API, or production network required.

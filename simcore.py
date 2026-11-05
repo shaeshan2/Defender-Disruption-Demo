@@ -1,0 +1,316 @@
+"""Tiny corporate-inspired cyber-response simulation (no live networking).
+
+The environment knows truth; Blue only receives Evidence and Red only receives
+RedObservation plus its own progress. Educational proof of concept, not a
+validated enterprise network model.
+"""
+from __future__ import annotations
+from dataclasses import dataclass, field
+import random
+from typing import Optional
+
+TARGETS = ('alice', 'bob', 'shared_service')
+RED_KINDS = ('probe', 'provoke', 'attack')
+ALL_RED_ACTIONS = (('wait', 'none'),) + tuple((kind, t) for kind in RED_KINDS for t in TARGETS)
+
+
+@dataclass(frozen=True)
+class Evidence:
+    target: str
+    severity: float
+    corroboration: float
+    repeated_alerts: int
+    follow_up_target: Optional[str] = None
+    follow_up_score: Optional[float] = None
+
+    @property
+    def risk_score(self) -> float:
+        return min(1.0, 0.67 * self.severity + 0.33 * self.corroboration
+                   + min(0.14, 0.06 * self.repeated_alerts))
+
+
+@dataclass(frozen=True)
+class RedObservation:
+    phase: int
+    last_action: str
+    last_target: str
+    visible_status: str
+    own_attack_progress: int
+
+    def state_key(self) -> tuple:
+        return (self.phase, self.last_action, self.last_target,
+                self.visible_status, self.own_attack_progress)
+
+
+@dataclass(frozen=True)
+class BlueDecision:
+    kind: str  # monitor, gather, restrict, block
+    target: str
+
+
+@dataclass
+class EpisodeMetrics:
+    requested_work: int = 0
+    successful_work: int = 0
+    blue_lost_work: int = 0
+    red_lost_work: int = 0
+    overlapping_failures: int = 0
+    weighted_blue_loss: float = 0.0
+    weighted_red_loss: float = 0.0
+    weighted_overlap: float = 0.0
+    direct_attack_attempts: int = 0
+    attacks_prevented_at_step: int = 0
+    compromise_events: int = 0
+    defensive_restrictions: int = 0
+    defensive_blocks: int = 0
+    unnecessary_interventions: int = 0
+    first_attack_time: dict = field(default_factory=dict)
+    response_times: dict = field(default_factory=dict)
+    trajectory: list = field(default_factory=list)
+
+    def summary(self) -> dict:
+        responded = []
+        for target, onset in self.first_attack_time.items():
+            future = [tt for tt in self.response_times.get(target, []) if tt >= onset]
+            if future:
+                responded.append(min(future) - onset)
+        return {
+            'attempted_work': self.requested_work,
+            'blue_lost_work': self.blue_lost_work,
+            'red_lost_work': self.red_lost_work,
+            'overlap_work': self.overlapping_failures,
+            'weighted_blue_loss': round(self.weighted_blue_loss, 4),
+            'attack_attempts': self.direct_attack_attempts,
+            'attack_prevented_steps': self.attacks_prevented_at_step,
+            'compromise_events': self.compromise_events,
+            'any_compromise': int(self.compromise_events > 0),
+            'containment_given_attack': (int(self.compromise_events == 0)
+                                          if self.direct_attack_attempts > 0 else None),
+            'unnecessary_interventions': self.unnecessary_interventions,
+            'blocks': self.defensive_blocks,
+            'restrictions': self.defensive_restrictions,
+            'mean_observed_response_delay': (sum(responded) / len(responded)
+                                             if responded else None),
+            'responses_observed': len(responded),
+            'attacked_resources': len(self.first_attack_time),
+            'unanswered_attacked_resources': len(self.first_attack_time) - len(responded),
+        }
+
+
+class Environment:
+    """One seed, one 25-turn episode with deterministic separate RNG streams."""
+
+    _MEAN = {
+        'benign': (0.20, 0.17),
+        'probe': (0.41, 0.28),
+        'provoke': (0.61, 0.33),
+        'attack': (0.71, 0.68),
+    }
+    _SIGMA = {'high': 0.12, 'medium': 0.22, 'low': 0.33}
+
+    def __init__(self, seed: int = 7, quality: str = 'medium',
+                 criticality: str = 'ordinary', horizon: int = 25):
+        if quality not in self._SIGMA:
+            raise ValueError(f'Unknown quality: {quality}')
+        if criticality not in ('ordinary', 'critical'):
+            raise ValueError('Criticality must be ordinary or critical')
+        self.seed = seed
+        self.quality = quality
+        self.criticality = criticality
+        self.horizon = horizon
+        self.t = 0
+        self.evidence_rng = random.Random(seed * 1000 + 11)
+        self.work_rng = random.Random(seed * 1000 + 17)
+        self.benign_rng = random.Random(seed * 1000 + 19)
+        self.attack_rng = random.Random(seed * 1000 + 23)
+        self.follow_rng = random.Random(seed * 1000 + 29)
+        self.mitigation_rng = random.Random(seed * 1000 + 31)
+        self.restrictions: dict[str, tuple[str, int]] = {}
+        self.attack_progress = {t: 0 for t in TARGETS}
+        self.last_alert_times: dict[str, list[int]] = {t: [] for t in TARGETS}
+        self.pending_followup: Optional[tuple[str, float, float]] = None
+        self.metrics = EpisodeMetrics()
+        self._prior_red_observation = RedObservation(0, 'start', 'none', 'normal', 0)
+        # Red remembers reachability observed when it last interacted with each target.
+        # This avoids earning a fresh disruption reward simply by switching targets.
+        self._red_seen_access: dict[str, str] = {}
+
+    @staticmethod
+    def _clip(x: float) -> float:
+        return min(1.0, max(0.0, x))
+
+    def _active(self, resource: str) -> Optional[str]:
+        entry = self.restrictions.get(resource)
+        return entry[0] if entry and self.t < entry[1] else None
+
+    def _visibility(self, target: str) -> str:
+        active = self._active(target)
+        if active == 'block':
+            return 'blocked'
+        if active == 'restrict':
+            return 'degraded'
+        return 'normal'
+
+    def initial_red_observation(self) -> RedObservation:
+        return RedObservation(0, 'start', 'none', 'normal', 0)
+
+    def _generate_evidence(self, kind: str, target: str) -> Evidence:
+        # An extra sensor query carries some of the same environmental bias
+        # as the original evidence; it does NOT reveal hidden ground truth.
+        follow_target, follow_score = None, None
+        if self.pending_followup is not None:
+            follow_target, corroboration_mean, shared_bias = self.pending_followup
+            follow_score = self._clip(corroboration_mean + 0.55 * shared_bias
+                                      + self.follow_rng.gauss(0, self._SIGMA[self.quality]))
+            self.pending_followup = None
+
+        sigma = self._SIGMA[self.quality]
+        mu_sev, mu_cor = self._MEAN[kind]
+        shared_bias = self.evidence_rng.gauss(0, sigma * 0.55)
+        severity = self._clip(mu_sev + shared_bias + self.evidence_rng.gauss(0, sigma))
+        corroboration = self._clip(mu_cor + 0.55 * shared_bias
+                                   + self.evidence_rng.gauss(0, sigma))
+        attribution_draw = self.evidence_rng.random()
+        alternate = self.evidence_rng.choice([x for x in TARGETS if x != target])
+        p_correct = 0.80 if kind == 'provoke' else 0.90
+        observed_target = target if attribution_draw < p_correct else alternate
+        # Repeat count = observations of the same attributed resource in the
+        # most recent 3 turns, without disclosing the actual activity type.
+        recent = [x for x in self.last_alert_times[observed_target] if x >= self.t - 3]
+        self.last_alert_times[observed_target] = recent + [self.t]
+        return Evidence(observed_target, severity, corroboration, len(recent),
+                        follow_up_target=follow_target, follow_up_score=follow_score)
+
+    def _apply_blue(self, decision: BlueDecision, activity: str, red_target: str,
+                    evidence: Evidence, shared_bias: float = 0.0) -> None:
+        if decision.kind not in ('monitor', 'gather', 'restrict', 'block'):
+            raise ValueError('Unknown Blue action')
+        if decision.target not in TARGETS:
+            raise ValueError('Unknown Blue target')
+        if decision.kind == 'gather':
+            # The requested follow-up arrives next turn and remains imperfect.
+            # It shares part of the bias of the current simulated event.
+            mu_cor = self._MEAN[activity][1]
+            # Use the observed corroboration as a proxy for a common sensor
+            # condition, not a ground-truth label passed to Blue.
+            bias_estimate = evidence.corroboration - mu_cor
+            self.pending_followup = (decision.target, mu_cor, bias_estimate)
+        if decision.kind in ('restrict', 'block'):
+            preexisting_foothold = self.attack_progress[decision.target] > 0
+            duration = 2 if decision.kind == 'restrict' else 3
+            self.restrictions[decision.target] = (decision.kind, self.t + duration)
+            if decision.kind == 'block':
+                self.metrics.defensive_blocks += 1
+                # Blocks clear local footholds only on that same resource.
+                self.attack_progress[decision.target] = 0
+            else:
+                self.metrics.defensive_restrictions += 1
+            genuine_here = (activity == 'attack' and red_target == decision.target)
+            if not genuine_here and not preexisting_foothold:
+                self.metrics.unnecessary_interventions += 1
+
+    def step(self, red_action: tuple[str, str], blue_policy) -> tuple[RedObservation, float, bool, dict]:
+        if self.t >= self.horizon:
+            raise RuntimeError('Episode finished')
+        kind, actual_target = red_action
+        if red_action not in ALL_RED_ACTIONS:
+            raise ValueError('Invalid Red action')
+        # Attacker WAIT still leaves ordinary corporate activity and telemetry.
+        observed_activity = 'benign' if kind == 'wait' else kind
+        telemetry_target = ('alice' if self.benign_rng.random() < 0.5 else 'bob') if kind == 'wait' else actual_target
+        evidence = self._generate_evidence(observed_activity, telemetry_target)
+        blue_decision: BlueDecision = blue_policy.decide(evidence)
+        if not isinstance(blue_decision, BlueDecision):
+            raise TypeError('Blue must return BlueDecision')
+        self._apply_blue(blue_decision, observed_activity, actual_target, evidence)
+
+        # Draw a candidate attack-success shock every turn, regardless of
+        # actions, to preserve exogenous randomness across matched scenarios.
+        attack_draw = self.attack_rng.random()
+        # Direct attack success is stochastic and Blue may interrupt it.
+        attack_advanced = False
+        if kind == 'attack':
+            self.metrics.direct_attack_attempts += 1
+            self.metrics.first_attack_time.setdefault(actual_target, self.t)
+            status = self._visibility(actual_target)
+            if status == 'blocked':
+                self.metrics.attacks_prevented_at_step += 1
+            else:
+                chance = 0.62 if status == 'normal' else 0.24
+                if attack_draw < chance:
+                    old = self.attack_progress[actual_target]
+                    self.attack_progress[actual_target] = min(2, old + 1)
+                    attack_advanced = self.attack_progress[actual_target] > old
+                    if old < 2 and self.attack_progress[actual_target] == 2:
+                        self.metrics.compromise_events += 1
+        if blue_decision.kind in ('restrict', 'block'):
+            self.metrics.response_times.setdefault(blue_decision.target, []).append(self.t)
+
+        # Each green worker may submit one request to the same shared service.
+        # A failure can have an attack cause, a defensive cause, or both.
+        for worker in ('alice', 'bob'):
+            if self.work_rng.random() >= 0.8:
+                continue
+            self.metrics.requested_work += 1
+            wt = (3.0 if self.criticality == 'critical' and worker == 'bob' else 1.0)
+            direct_failure = self.attack_progress[worker] == 2 or \
+                             self.attack_progress['shared_service'] == 2
+            blue_failure_prob = 0.0
+            for resource in (worker, 'shared_service'):
+                status = self._visibility(resource)
+                if status == 'blocked':
+                    blue_failure_prob = 1.0
+                elif status == 'degraded':
+                    blue_failure_prob = max(blue_failure_prob, 0.5)
+            blue_failure = self.mitigation_rng.random() < blue_failure_prob
+            if direct_failure and blue_failure:
+                self.metrics.overlapping_failures += 1
+                self.metrics.weighted_overlap += wt
+            elif direct_failure:
+                self.metrics.red_lost_work += 1
+                self.metrics.weighted_red_loss += wt
+            elif blue_failure:
+                self.metrics.blue_lost_work += 1
+                self.metrics.weighted_blue_loss += wt
+            else:
+                self.metrics.successful_work += 1
+
+        # The reward channel does not expose legitimate-work outcomes.
+        # It is a proxy computed from observations Red has actually received.
+        # Prior target status is only known for the previously probed target.
+        after_status = self._visibility(actual_target) if actual_target in TARGETS else 'normal'
+        next_observation = RedObservation(
+            min(2, 3 * (self.t + 1) // self.horizon), kind, actual_target,
+            after_status,
+            self.attack_progress.get(actual_target, 0)
+        )
+        if kind == 'wait':
+            reward = 0.0
+        else:
+            reward = -0.05
+            # Only reward a *change* from the most recently observed state
+            # of this target, not a previously known block revisited later.
+            previously_seen = self._red_seen_access.get(actual_target, 'normal')
+            if previously_seen != after_status:
+                reward += {'normal': 0.0, 'degraded': 0.7, 'blocked': 2.0}[after_status]
+            self._red_seen_access[actual_target] = after_status
+            if attack_advanced:
+                reward += 0.8
+                if self.attack_progress[actual_target] == 2:
+                    reward += 3.0
+        self._prior_red_observation = next_observation
+        self.metrics.trajectory.append({
+            't': self.t, 'red_kind': kind, 'red_target': actual_target,
+            'evidence_target': evidence.target,
+            'severity': round(evidence.severity, 3),
+            'corroboration': round(evidence.corroboration, 3),
+            'follow_up': None if evidence.follow_up_score is None else round(evidence.follow_up_score, 3),
+            'blue_kind': blue_decision.kind, 'blue_target': blue_decision.target,
+            'red_visible_consequence': after_status,
+            'red_reward_visible_proxy': round(reward, 3),
+            'blue_lost_work_cum': self.metrics.blue_lost_work,
+            'red_lost_work_cum': self.metrics.red_lost_work,
+            'attack_progress': dict(self.attack_progress),
+        })
+        self.t += 1
+        return next_observation, reward, self.t >= self.horizon, self.metrics.trajectory[-1]

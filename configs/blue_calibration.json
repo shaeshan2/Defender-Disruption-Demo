@@ -1,0 +1,38 @@
+{
+  "calibration_quality": "medium",
+  "target_containment": 0.85,
+  "development_seed_range": [
+    20000,
+    20079
+  ],
+  "policies": {
+    "immediate": {
+      "parameters": {
+        "threshold": 0.7
+      },
+      "development_containment": 0.8625,
+      "development_benign_loss": 0.75,
+      "distance_from_target": 0.0125
+    },
+    "gather": {
+      "parameters": {
+        "low": 0.39999999999999997,
+        "high": 0.77,
+        "secondary_threshold": 0.6
+      },
+      "development_containment": 0.8875,
+      "development_benign_loss": 1.125,
+      "distance_from_target": 0.0375
+    },
+    "staged": {
+      "parameters": {
+        "low": 0.30000000000000004,
+        "high": 0.5900000000000001,
+        "repetition_required": 2
+      },
+      "development_containment": 0.8375,
+      "development_benign_loss": 8.1625,
+      "distance_from_target": 0.0125
+    }
+  }
+}
