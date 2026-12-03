@@ -47,7 +47,8 @@ function renderPanel(side) {
   const outcomes = frame.work_events.map(e => {
     const outcome = {idle:"no request",success:"completed",blue_loss:"failed · Blue action",
                      red_loss:"failed · attack",overlap:"failed · both causes"}[e.outcome] || e.outcome;
-    return `<span class="${esc(e.outcome.replace("_","-"))}">${esc(label(e.worker))}: ${esc(outcome)}</span>`;
+    const task = e.attempted && e.task_type ? ` ${e.task_type}` : "";
+    return `<span class="${esc(e.outcome.replace("_","-"))}">${esc(label(e.worker))}${esc(task)}: ${esc(outcome)}</span>`;
   }).join(" &nbsp; · &nbsp; ");
   const followup = frame.follow_up === null ? "none" :
     `${frame.follow_up.toFixed(2)} for ${label(frame.follow_up_target)}`;
@@ -155,13 +156,14 @@ function sceneActor(kind, status, frame, work) {
   const targeted = kind === frame.red_target && frame.red_kind !== "wait" ? " red-target" : "";
   const defended = kind === frame.blue_target && ["restrict","block"].includes(frame.blue_kind) ? " blue-target" : "";
   const outcome = work?.outcome;
+  const taskTag = work?.attempted && work?.task_type ? ` · ${String(work.task_type).toUpperCase()}` : "";
   const outcomeText = {idle:"NO REQUEST",success:"WORK OK",blue_loss:"BLUE STOPPED WORK",
     red_loss:"ATTACK STOPPED WORK",overlap:"BOTH CAUSED LOSS"}[outcome];
   return `<div class="scene-actor ${kind} ${state}${targeted}${defended}" aria-label="${title}: ${stateText}">
     ${["alice","bob"].includes(kind) ? '<div class="pixel-desk"><i></i></div>' : ""}
     <div class="character">${pixelSprite(kind)}</div>
     <div class="actor-name"><b>${title}</b><small>${stateText}</small></div>
-    ${outcomeText ? `<span class="work-pop ${outcome.replace("_","-")}">${outcomeText}</span>` : ""}
+    ${outcomeText ? `<span class="work-pop ${outcome.replace("_","-")}">${outcomeText}${esc(taskTag)}</span>` : ""}
   </div>`;
 }
 
@@ -189,8 +191,12 @@ function renderCartoonScene(frame, number, speed) {
     alertKind === "new_alert" ? scenePacket(frame.evidence_target,"blue","alert-packet",310,speed) : "",
     alertKind === "follow_up_only" ? scenePacket(frame.follow_up_target || frame.evidence_target,"blue","alert-packet",310,speed) : "",
     frame.blue_kind !== "monitor" ? scenePacket("blue",frame.blue_target,"blue-packet",720,speed) : "",
-    ...frame.work_events.filter(e => e.attempted).map((e,i) => scenePacket(e.worker,"shared_service",
-      e.outcome === "success" ? "work-packet" : "failed-packet",1060+i*110,speed))
+    ...frame.work_events.filter(e => e.attempted).map((e,i) => {
+      // LOCAL work stays on the employee desk; SHARED still hops to the service.
+      const dest = e.task_type === "local" ? e.worker : "shared_service";
+      return scenePacket(e.worker, dest,
+        e.outcome === "success" ? "work-packet" : "failed-packet",1060+i*110,speed);
+    })
   ].join("");
   return `<div class="office-world" style="--work-delay:${Math.round(1690/speed)}ms">
     <div class="floor-tiles"></div><div class="pixel-window first"></div><div class="pixel-window second"></div>

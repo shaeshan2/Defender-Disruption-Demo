@@ -113,6 +113,156 @@ class QuietWaitAlertBehaviour(unittest.TestCase):
         self.assertEqual(mixed_a, mixed_b)
 
 
+class LocalSharedWorkModel(unittest.TestCase):
+    """LOCAL vs SHARED access dependencies and exogenous schedules."""
+
+    def _quiet_step(self, env, blue=None):
+        return env.step(('wait', 'none'), blue or ImmediateBlue(threshold=1.1))
+
+    def test_local_tasks_survive_shared_service_block(self):
+        env = Environment(seed=101, horizon=2)
+        env._work_schedule[0] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'local'},
+            {'worker': 'bob', 'attempted': True, 'task_type': 'shared'},
+        ]
+        env.restrictions['shared_service'] = ('block', 99)
+        _, _, _, details = self._quiet_step(env)
+        self.assertEqual(details['alert_kind'], ALERT_NONE)
+        by_worker = {event['worker']: event for event in details['work_events']}
+        self.assertEqual(by_worker['alice']['outcome'], 'success')
+        self.assertEqual(by_worker['alice']['task_type'], 'local')
+        self.assertEqual(by_worker['alice']['failure_cause'], None)
+        self.assertEqual(by_worker['bob']['outcome'], 'blue_loss')
+        self.assertEqual(by_worker['bob']['task_type'], 'shared')
+        self.assertEqual(by_worker['bob']['failure_cause'], 'blue')
+        self.assertEqual(by_worker['bob']['access_states']['shared_service'], 'blocked')
+
+    def test_shared_tasks_fail_when_required_dependency_blocked(self):
+        env = Environment(seed=102, horizon=2)
+        env._work_schedule[0] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'shared'},
+            {'worker': 'bob', 'attempted': True, 'task_type': 'shared'},
+        ]
+        env.restrictions['alice'] = ('block', 99)
+        _, _, _, details = self._quiet_step(env)
+        by_worker = {event['worker']: event for event in details['work_events']}
+        self.assertEqual(by_worker['alice']['outcome'], 'blue_loss')
+        self.assertEqual(by_worker['alice']['required_resources'],
+                         ['alice', 'shared_service'])
+        self.assertEqual(by_worker['bob']['outcome'], 'success')
+
+    def test_account_restrictions_affect_both_task_types_for_employee(self):
+        env = Environment(seed=103, horizon=3)
+        env._work_schedule[0] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'local'},
+            {'worker': 'bob', 'attempted': False},
+        ]
+        env._work_schedule[1] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'shared'},
+            {'worker': 'bob', 'attempted': True, 'task_type': 'local'},
+        ]
+        env.restrictions['alice'] = ('block', 99)
+        _, _, _, first = self._quiet_step(env)
+        _, _, _, second = self._quiet_step(env)
+        self.assertEqual(first['work_events'][0]['outcome'], 'blue_loss')
+        self.assertEqual(first['work_events'][0]['task_type'], 'local')
+        self.assertEqual(second['work_events'][0]['outcome'], 'blue_loss')
+        self.assertEqual(second['work_events'][0]['task_type'], 'shared')
+        self.assertEqual(second['work_events'][1]['outcome'], 'success')
+        self.assertEqual(second['work_events'][1]['worker'], 'bob')
+
+    def test_degraded_access_is_not_equivalent_to_blocked(self):
+        # Force mitigation draws above 0.5 so degraded (p=0.5) succeeds while
+        # blocked (p=1.0) still fails. Documents the synthetic success chance.
+        blue = ImmediateBlue(threshold=1.1)
+        degraded = Environment(seed=104, horizon=2)
+        degraded._work_schedule[0] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'local'},
+            {'worker': 'bob', 'attempted': False},
+        ]
+        degraded.restrictions['alice'] = ('restrict', 99)
+        degraded.mitigation_rng.random = lambda: 0.99
+        _, _, _, deg = degraded.step(('wait', 'none'), blue)
+        self.assertEqual(deg['work_events'][0]['access_states']['alice'], 'degraded')
+        self.assertEqual(deg['work_events'][0]['outcome'], 'success')
+
+        blocked = Environment(seed=104, horizon=2)
+        blocked._work_schedule[0] = [
+            {'worker': 'alice', 'attempted': True, 'task_type': 'local'},
+            {'worker': 'bob', 'attempted': False},
+        ]
+        blocked.restrictions['alice'] = ('block', 99)
+        blocked.mitigation_rng.random = lambda: 0.99
+        _, _, _, blk = blocked.step(('wait', 'none'), blue)
+        self.assertEqual(blk['work_events'][0]['access_states']['alice'], 'blocked')
+        self.assertEqual(blk['work_events'][0]['outcome'], 'blue_loss')
+
+    def test_task_schedules_match_across_blue_policies(self):
+        seed = 555
+        schedules = {}
+        for policy in BLUE_POLICIES:
+            _, trace = run_episode(policy, ScriptedRed('mixed'), seed=seed)
+            schedules[policy] = [
+                [(event['worker'], event['attempted'], event['task_type'])
+                 for event in turn['work_events']]
+                for turn in trace
+            ]
+        self.assertEqual(schedules['immediate'], schedules['gather'])
+        self.assertEqual(schedules['gather'], schedules['staged'])
+        attempted_types = [
+            task_type
+            for turn in schedules['immediate']
+            for _, attempted, task_type in turn if attempted
+        ]
+        self.assertTrue(attempted_types)
+        self.assertTrue(set(attempted_types) <= {'local', 'shared'})
+
+    def test_attempted_requests_reconcile_with_success_and_failure_metrics(self):
+        for policy in BLUE_POLICIES:
+            with self.subTest(policy=policy):
+                summary, trace = run_episode(policy, ScriptedRed('mixed'), seed=321)
+                attempted = [event for turn in trace for event in turn['work_events']
+                             if event['attempted']]
+                self.assertEqual(len(attempted), summary['attempted_work'])
+                self.assertEqual(
+                    summary['attempted_work'],
+                    summary['blue_lost_work'] + summary['red_lost_work']
+                    + summary['overlap_work']
+                    + sum(1 for event in attempted if event['outcome'] == 'success'),
+                )
+                for event in attempted:
+                    self.assertIn(event['task_type'], ('local', 'shared'))
+                    self.assertIsInstance(event['turn'], int)
+                    self.assertIsInstance(event['required_resources'], list)
+                    self.assertIsInstance(event['access_states'], dict)
+                    self.assertIsInstance(event['relevant_restrictions'], dict)
+                    if event['outcome'] == 'success':
+                        self.assertIsNone(event['failure_cause'])
+                    else:
+                        self.assertEqual(
+                            {'blue_loss': 'blue', 'red_loss': 'red',
+                             'overlap': 'overlap'}[event['outcome']],
+                            event['failure_cause'],
+                        )
+                for turn in trace:
+                    for event in turn['work_events']:
+                        if event['attempted']:
+                            self.assertEqual(event['turn'], turn['t'])
+
+    def test_work_model_fixed_seeds_remain_reproducible(self):
+        first = run_episode('immediate', ScriptedRed('provocation'), seed=9090)
+        second = run_episode('immediate', ScriptedRed('provocation'), seed=9090)
+        self.assertEqual(first, second)
+
+    def test_quiet_legitimate_work_does_not_create_security_alerts(self):
+        summary, trace = run_episode('staged', ScriptedRed('no_red'), seed=44)
+        self.assertGreater(summary['attempted_work'], 0)
+        self.assertTrue(all(turn['alert_kind'] == ALERT_NONE for turn in trace))
+        self.assertTrue(all(turn['blue_kind'] == 'monitor' for turn in trace))
+        self.assertEqual(summary['blocks'], 0)
+        self.assertEqual(summary['restrictions'], 0)
+
+
 class SimulationInvariants(unittest.TestCase):
     def test_work_outcomes_partition_attempted_requests(self):
         for policy in BLUE_POLICIES:

@@ -10,8 +10,19 @@ import random
 from typing import Optional
 
 TARGETS = ('alice', 'bob', 'shared_service')
+WORKERS = ('alice', 'bob')
 RED_KINDS = ('probe', 'provoke', 'attack')
 ALL_RED_ACTIONS = (('wait', 'none'),) + tuple((kind, t) for kind in RED_KINDS for t in TARGETS)
+
+# Synthetic legitimate-work task types. LOCAL needs the employee's account only;
+# SHARED needs that account and the shared service.
+TASK_LOCAL = 'local'
+TASK_SHARED = 'shared'
+TASK_TYPES = (TASK_LOCAL, TASK_SHARED)
+
+# Unchanged attempt rate from the original prototype: each employee considers
+# submitting one task per turn with this probability.
+WORK_ATTEMPT_PROBABILITY = 0.8
 
 
 # Explicit sensor-event kinds for Blue. Do not treat severity==0 alone as
@@ -126,15 +137,22 @@ class Environment:
     _SIGMA = {'high': 0.12, 'medium': 0.22, 'low': 0.33}
 
     def __init__(self, seed: int = 7, quality: str = 'medium',
-                 criticality: str = 'ordinary', horizon: int = 25):
+                 criticality: str = 'ordinary', horizon: int = 25,
+                 local_task_fraction: float = 0.5):
         if quality not in self._SIGMA:
             raise ValueError(f'Unknown quality: {quality}')
         if criticality not in ('ordinary', 'critical'):
             raise ValueError('Criticality must be ordinary or critical')
+        if not 0.0 <= local_task_fraction <= 1.0:
+            raise ValueError('local_task_fraction must be in [0, 1]')
         self.seed = seed
         self.quality = quality
         self.criticality = criticality
         self.horizon = horizon
+        # SYNTHETIC ASSUMPTION (not measured enterprise workload): among
+        # attempted tasks, this fraction are LOCAL; the rest are SHARED.
+        # Default 0.5 / 0.5 is a controllable research dial.
+        self.local_task_fraction = local_task_fraction
         self.t = 0
         self.evidence_rng = random.Random(seed * 1000 + 11)
         self.work_rng = random.Random(seed * 1000 + 17)
@@ -151,6 +169,9 @@ class Environment:
         # Red remembers reachability observed when it last interacted with each target.
         # This avoids earning a fresh disruption reward simply by switching targets.
         self._red_seen_access: dict[str, str] = {}
+        # Attempt/type schedule is exogenous: drawn once here from work_rng so
+        # Blue policy choice cannot change who works or which task type appears.
+        self._work_schedule = self._build_work_schedule()
 
     @staticmethod
     def _clip(x: float) -> float:
@@ -170,6 +191,123 @@ class Environment:
 
     def initial_red_observation(self) -> RedObservation:
         return RedObservation(0, 'start', 'none', 'normal', 0)
+
+    def _build_work_schedule(self) -> list[list[dict]]:
+        """Pre-draw attempts and task types; independent of Blue decisions.
+
+        Quiet legitimate work never creates security alerts: only Red probe /
+        provoke / attack (and outstanding follow-ups) generate Evidence.
+        """
+        schedule: list[list[dict]] = []
+        for _turn in range(self.horizon):
+            planned_turn = []
+            for worker in WORKERS:
+                if self.work_rng.random() >= WORK_ATTEMPT_PROBABILITY:
+                    planned_turn.append({'worker': worker, 'attempted': False})
+                else:
+                    task_type = (TASK_LOCAL
+                                 if self.work_rng.random() < self.local_task_fraction
+                                 else TASK_SHARED)
+                    planned_turn.append({
+                        'worker': worker,
+                        'attempted': True,
+                        'task_type': task_type,
+                    })
+            schedule.append(planned_turn)
+        return schedule
+
+    @staticmethod
+    def _required_resources(worker: str, task_type: str) -> tuple[str, ...]:
+        if task_type == TASK_LOCAL:
+            return (worker,)
+        if task_type == TASK_SHARED:
+            return (worker, 'shared_service')
+        raise ValueError(f'Unknown task_type: {task_type}')
+
+    def _blue_failure_probability(self, required_resources: tuple[str, ...]) -> float:
+        # Blocked dependency: task cannot proceed. Degraded dependency: may
+        # still succeed (synthetic 0.5 failure probability, max across deps).
+        probability = 0.0
+        for resource in required_resources:
+            status = self._visibility(resource)
+            if status == 'blocked':
+                return 1.0
+            if status == 'degraded':
+                probability = max(probability, 0.5)
+        return probability
+
+    def _red_direct_failure(self, worker: str, task_type: str) -> bool:
+        # LOCAL tasks depend only on the employee account foothold.
+        # SHARED tasks also fail if the shared service is fully compromised.
+        if self.attack_progress[worker] == 2:
+            return True
+        if task_type == TASK_SHARED and self.attack_progress['shared_service'] == 2:
+            return True
+        return False
+
+    def _resolve_work_events(self) -> list[dict]:
+        """Apply access dependencies to the exogenous schedule for this turn.
+
+        Attribution remains partitioned: blue-only, red-only, overlap, success.
+        Legitimate work never emits alerts.
+        """
+        work_events = []
+        for planned in self._work_schedule[self.t]:
+            worker = planned['worker']
+            if not planned['attempted']:
+                work_events.append({
+                    'worker': worker,
+                    'turn': self.t,
+                    'attempted': False,
+                    'task_type': None,
+                    'required_resources': None,
+                    'access_states': None,
+                    'relevant_restrictions': None,
+                    'outcome': 'idle',
+                    'failure_cause': None,
+                })
+                continue
+
+            task_type = planned['task_type']
+            required = self._required_resources(worker, task_type)
+            access_states = {resource: self._visibility(resource)
+                             for resource in required}
+            relevant_restrictions = {resource: self._active(resource)
+                                     for resource in required}
+            self.metrics.requested_work += 1
+            wt = (3.0 if self.criticality == 'critical' and worker == 'bob' else 1.0)
+            direct_failure = self._red_direct_failure(worker, task_type)
+            blue_failure_prob = self._blue_failure_probability(required)
+            # Always consume the mitigation draw for attempted work so the
+            # exogenous RNG stream stays aligned across Blue policies.
+            blue_failure = self.mitigation_rng.random() < blue_failure_prob
+            if direct_failure and blue_failure:
+                self.metrics.overlapping_failures += 1
+                self.metrics.weighted_overlap += wt
+                outcome, failure_cause = 'overlap', 'overlap'
+            elif direct_failure:
+                self.metrics.red_lost_work += 1
+                self.metrics.weighted_red_loss += wt
+                outcome, failure_cause = 'red_loss', 'red'
+            elif blue_failure:
+                self.metrics.blue_lost_work += 1
+                self.metrics.weighted_blue_loss += wt
+                outcome, failure_cause = 'blue_loss', 'blue'
+            else:
+                self.metrics.successful_work += 1
+                outcome, failure_cause = 'success', None
+            work_events.append({
+                'worker': worker,
+                'turn': self.t,
+                'attempted': True,
+                'task_type': task_type,
+                'required_resources': list(required),
+                'access_states': access_states,
+                'relevant_restrictions': relevant_restrictions,
+                'outcome': outcome,
+                'failure_cause': failure_cause,
+            })
+        return work_events
 
     def _consume_pending_followup(self) -> tuple[Optional[str], Optional[float]]:
         # An extra sensor query carries some of the same environmental bias
@@ -303,41 +441,9 @@ class Environment:
         if blue_decision.kind in ('restrict', 'block'):
             self.metrics.response_times.setdefault(blue_decision.target, []).append(self.t)
 
-        # Each green worker may submit one request to the same shared service.
-        # A failure can have an attack cause, a defensive cause, or both.
-        work_events = []
-        for worker in ('alice', 'bob'):
-            if self.work_rng.random() >= 0.8:
-                work_events.append({'worker': worker, 'attempted': False, 'outcome': 'idle'})
-                continue
-            self.metrics.requested_work += 1
-            wt = (3.0 if self.criticality == 'critical' and worker == 'bob' else 1.0)
-            direct_failure = self.attack_progress[worker] == 2 or \
-                             self.attack_progress['shared_service'] == 2
-            blue_failure_prob = 0.0
-            for resource in (worker, 'shared_service'):
-                status = self._visibility(resource)
-                if status == 'blocked':
-                    blue_failure_prob = 1.0
-                elif status == 'degraded':
-                    blue_failure_prob = max(blue_failure_prob, 0.5)
-            blue_failure = self.mitigation_rng.random() < blue_failure_prob
-            if direct_failure and blue_failure:
-                self.metrics.overlapping_failures += 1
-                self.metrics.weighted_overlap += wt
-                outcome = 'overlap'
-            elif direct_failure:
-                self.metrics.red_lost_work += 1
-                self.metrics.weighted_red_loss += wt
-                outcome = 'red_loss'
-            elif blue_failure:
-                self.metrics.blue_lost_work += 1
-                self.metrics.weighted_blue_loss += wt
-                outcome = 'blue_loss'
-            else:
-                self.metrics.successful_work += 1
-                outcome = 'success'
-            work_events.append({'worker': worker, 'attempted': True, 'outcome': outcome})
+        # Legitimate work uses the pre-drawn exogenous schedule. Outcomes depend
+        # on task-type access requirements; quiet work does not create alerts.
+        work_events = self._resolve_work_events()
 
         # The reward channel does not expose legitimate-work outcomes.
         # It is a proxy computed from observations Red has actually received.
