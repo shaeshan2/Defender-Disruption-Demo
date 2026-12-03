@@ -279,6 +279,21 @@ class SimulationInvariants(unittest.TestCase):
                     metrics.successful_work + metrics.blue_lost_work
                     + metrics.red_lost_work + metrics.overlapping_failures,
                 )
+                self.assertEqual(
+                    metrics.requested_work,
+                    metrics.attempted_local + metrics.attempted_shared,
+                )
+                summary = metrics.summary()
+                self.assertEqual(
+                    summary['monitors'] + summary['gathers']
+                    + summary['restrictions'] + summary['blocks'],
+                    env.horizon,
+                )
+                self.assertEqual(
+                    summary['total_work_loss'],
+                    summary['blue_lost_work'] + summary['red_lost_work']
+                    + summary['overlap_work'],
+                )
 
     def test_provocation_never_compromises_and_interventions_are_unnecessary(self):
         for policy in BLUE_POLICIES:

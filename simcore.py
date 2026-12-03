@@ -86,9 +86,22 @@ class EpisodeMetrics:
     weighted_blue_loss: float = 0.0
     weighted_red_loss: float = 0.0
     weighted_overlap: float = 0.0
+    # Per-task-type partitions (LOCAL vs SHARED); sums match the totals above.
+    attempted_local: int = 0
+    attempted_shared: int = 0
+    successful_local: int = 0
+    successful_shared: int = 0
+    blue_lost_local: int = 0
+    blue_lost_shared: int = 0
+    red_lost_local: int = 0
+    red_lost_shared: int = 0
+    overlap_local: int = 0
+    overlap_shared: int = 0
     direct_attack_attempts: int = 0
     attacks_prevented_at_step: int = 0
     compromise_events: int = 0
+    blue_monitors: int = 0
+    blue_gathers: int = 0
     defensive_restrictions: int = 0
     defensive_blocks: int = 0
     unnecessary_interventions: int = 0
@@ -96,25 +109,56 @@ class EpisodeMetrics:
     response_times: dict = field(default_factory=dict)
     trajectory: list = field(default_factory=list)
 
+    def record_blue_action(self, kind: str) -> None:
+        if kind == 'monitor':
+            self.blue_monitors += 1
+        elif kind == 'gather':
+            self.blue_gathers += 1
+        elif kind == 'restrict':
+            self.defensive_restrictions += 1
+        elif kind == 'block':
+            self.defensive_blocks += 1
+        else:
+            raise ValueError(f'Unknown Blue action for counting: {kind}')
+
     def summary(self) -> dict:
         responded = []
         for target, onset in self.first_attack_time.items():
             future = [tt for tt in self.response_times.get(target, []) if tt >= onset]
             if future:
                 responded.append(min(future) - onset)
+        total_loss = (self.blue_lost_work + self.red_lost_work
+                      + self.overlapping_failures)
         return {
             'attempted_work': self.requested_work,
+            'successful_work': self.successful_work,
             'blue_lost_work': self.blue_lost_work,
             'red_lost_work': self.red_lost_work,
             'overlap_work': self.overlapping_failures,
+            'total_work_loss': total_loss,
+            'successful_work_rate': (round(self.successful_work / self.requested_work, 6)
+                                     if self.requested_work else None),
             'weighted_blue_loss': round(self.weighted_blue_loss, 4),
+            'attempted_local': self.attempted_local,
+            'attempted_shared': self.attempted_shared,
+            'successful_local': self.successful_local,
+            'successful_shared': self.successful_shared,
+            'blue_lost_local': self.blue_lost_local,
+            'blue_lost_shared': self.blue_lost_shared,
+            'red_lost_local': self.red_lost_local,
+            'red_lost_shared': self.red_lost_shared,
+            'overlap_local': self.overlap_local,
+            'overlap_shared': self.overlap_shared,
             'attack_attempts': self.direct_attack_attempts,
             'attack_prevented_steps': self.attacks_prevented_at_step,
             'compromise_events': self.compromise_events,
             'any_compromise': int(self.compromise_events > 0),
+            # None when no genuine attack attempts — never coerce to zero.
             'containment_given_attack': (int(self.compromise_events == 0)
                                           if self.direct_attack_attempts > 0 else None),
             'unnecessary_interventions': self.unnecessary_interventions,
+            'monitors': self.blue_monitors,
+            'gathers': self.blue_gathers,
             'blocks': self.defensive_blocks,
             'restrictions': self.defensive_restrictions,
             'mean_observed_response_delay': (sum(responded) / len(responded)
@@ -275,6 +319,10 @@ class Environment:
             relevant_restrictions = {resource: self._active(resource)
                                      for resource in required}
             self.metrics.requested_work += 1
+            if task_type == TASK_LOCAL:
+                self.metrics.attempted_local += 1
+            else:
+                self.metrics.attempted_shared += 1
             wt = (3.0 if self.criticality == 'critical' and worker == 'bob' else 1.0)
             direct_failure = self._red_direct_failure(worker, task_type)
             blue_failure_prob = self._blue_failure_probability(required)
@@ -284,17 +332,33 @@ class Environment:
             if direct_failure and blue_failure:
                 self.metrics.overlapping_failures += 1
                 self.metrics.weighted_overlap += wt
+                if task_type == TASK_LOCAL:
+                    self.metrics.overlap_local += 1
+                else:
+                    self.metrics.overlap_shared += 1
                 outcome, failure_cause = 'overlap', 'overlap'
             elif direct_failure:
                 self.metrics.red_lost_work += 1
                 self.metrics.weighted_red_loss += wt
+                if task_type == TASK_LOCAL:
+                    self.metrics.red_lost_local += 1
+                else:
+                    self.metrics.red_lost_shared += 1
                 outcome, failure_cause = 'red_loss', 'red'
             elif blue_failure:
                 self.metrics.blue_lost_work += 1
                 self.metrics.weighted_blue_loss += wt
+                if task_type == TASK_LOCAL:
+                    self.metrics.blue_lost_local += 1
+                else:
+                    self.metrics.blue_lost_shared += 1
                 outcome, failure_cause = 'blue_loss', 'blue'
             else:
                 self.metrics.successful_work += 1
+                if task_type == TASK_LOCAL:
+                    self.metrics.successful_local += 1
+                else:
+                    self.metrics.successful_shared += 1
                 outcome, failure_cause = 'success', None
             work_events.append({
                 'worker': worker,
@@ -384,11 +448,8 @@ class Environment:
             duration = 2 if decision.kind == 'restrict' else 3
             self.restrictions[decision.target] = (decision.kind, self.t + duration)
             if decision.kind == 'block':
-                self.metrics.defensive_blocks += 1
                 # Blocks clear local footholds only on that same resource.
                 self.attack_progress[decision.target] = 0
-            else:
-                self.metrics.defensive_restrictions += 1
             genuine_here = (activity == 'attack' and red_target == decision.target)
             if not genuine_here and not preexisting_foothold:
                 self.metrics.unnecessary_interventions += 1
@@ -415,6 +476,8 @@ class Environment:
         blue_decision: BlueDecision = blue_policy.decide(evidence)
         if not isinstance(blue_decision, BlueDecision):
             raise TypeError('Blue must return BlueDecision')
+        # Count every Blue decision, including monitor on quiet turns.
+        self.metrics.record_blue_action(blue_decision.kind)
         unnecessary_before = self.metrics.unnecessary_interventions
         self._apply_blue(blue_decision, observed_activity, actual_target, evidence)
         intervention_unnecessary = self.metrics.unnecessary_interventions > unnecessary_before

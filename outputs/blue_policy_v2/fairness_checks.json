@@ -1,0 +1,7 @@
+{
+  "matched_units_checked": 9500,
+  "all_matched_red": true,
+  "all_matched_workload": true,
+  "all_matched_new_alert_evidence": true,
+  "note": "Every matched unit verified; per-unit dump omitted for large runs."
+}

@@ -1,0 +1,23 @@
+Running evaluation: expected episode rows=28500
+  matched units 500/9500 (cell 1/19, seed=70499)
+  matched units 1000/9500 (cell 2/19, seed=70499)
+  matched units 1500/9500 (cell 3/19, seed=70499)
+  matched units 2000/9500 (cell 4/19, seed=70499)
+  matched units 2500/9500 (cell 5/19, seed=70499)
+  matched units 3000/9500 (cell 6/19, seed=70499)
+  matched units 3500/9500 (cell 7/19, seed=70499)
+  matched units 4000/9500 (cell 8/19, seed=70499)
+  matched units 4500/9500 (cell 9/19, seed=70499)
+  matched units 5000/9500 (cell 10/19, seed=70499)
+  matched units 5500/9500 (cell 11/19, seed=70499)
+  matched units 6000/9500 (cell 12/19, seed=70499)
+  matched units 6500/9500 (cell 13/19, seed=70499)
+  matched units 7000/9500 (cell 14/19, seed=70499)
+  matched units 7500/9500 (cell 15/19, seed=70499)
+  matched units 8000/9500 (cell 16/19, seed=70499)
+  matched units 8500/9500 (cell 17/19, seed=70499)
+  matched units 9000/9500 (cell 18/19, seed=70499)
+  matched units 9500/9500 (cell 19/19, seed=70499)
+Wrote outputs/blue_policy_v2/evaluation_episodes.csv (28500 rows, mode=evaluation).
+Fairness checks passed for every matched unit.
+Simulator outputs only — not final study conclusions.

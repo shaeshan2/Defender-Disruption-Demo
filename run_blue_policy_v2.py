@@ -1,14 +1,15 @@
-"""Stage 3 fair Blue-policy evaluation matrix (scripted Red only).
+"""Stage 3/4 fair Blue-policy evaluation matrix (scripted Red only).
 
 Requires a frozen calibration from calibrate_blue_policy_v2.py. Writes only
 under --out-dir (default outputs/blue_policy_v2/). Never overwrites legacy
 outputs/results_summary.md or outputs/seeded_episodes.csv.
 
-Use --smoke for a tiny matrix; the full held-out evaluation is a later stage.
+Use --smoke for a tiny matrix; Stage 4 uses --evaluation-episodes 500.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -26,18 +27,25 @@ from blue_policy_protocol import (
     evaluation_seeds,
     iter_evaluation_cells,
     load_frozen_calibration,
-    make_red,
     matched_new_alert_evidence,
     run_matched_blue_episode,
     source_revision,
     write_json,
 )
-from experiment import save_csv
 from policies import BLUE_POLICIES
 
 
-def build_rows(*, calibration: dict, eval_count: int,
-               smoke: bool) -> tuple[list[dict], list[dict]]:
+def expected_row_count(eval_count: int, smoke: bool) -> int:
+    """Quiet (1 cell) + alert cases×targets×qualities, each × seeds × 3 Blues."""
+    if smoke:
+        cells = 1 + 2  # quiet + provocation/genuine at shared_service/medium
+    else:
+        cells = 1 + len(ALERT_CASES) * len(TARGETS) * len(EVIDENCE_QUALITIES)
+    return cells * eval_count * len(BLUE_POLICIES)
+
+
+def iter_episode_rows(*, calibration: dict, eval_count: int, smoke: bool):
+    """Yield episode rows while verifying matched fairness per unit."""
     if smoke:
         qualities = (CALIBRATION_QUALITY,)
         targets = ('shared_service',)
@@ -49,11 +57,12 @@ def build_rows(*, calibration: dict, eval_count: int,
 
     seeds = list(evaluation_seeds(eval_count))
     assert_disjoint_seed_domains(calibration['development_seeds'], seeds)
-
-    rows: list[dict] = []
-    fairness_checks = []
-    for case, target, quality in iter_evaluation_cells(
-            qualities=qualities, targets=targets, include_quiet=include_quiet):
+    revision = source_revision()
+    cells = list(iter_evaluation_cells(
+        qualities=qualities, targets=targets, include_quiet=include_quiet))
+    total_units = len(cells) * len(seeds)
+    matched_units = 0
+    for cell_index, (case, target, quality) in enumerate(cells):
         for seed in seeds:
             matched = run_matched_blue_episode(
                 case=case, seed=seed, quality=quality, target=target,
@@ -70,13 +79,17 @@ def build_rows(*, calibration: dict, eval_count: int,
             )
             if not alerts_ok:
                 raise RuntimeError('New-alert evidence diverged across Blue policies')
-            fairness_checks.append({
-                'case': case, 'target': target, 'quality': quality, 'seed': seed,
-                'matched_red': True, 'matched_workload': True,
-                'matched_new_alert_evidence': True,
-            })
+            matched_units += 1
+            if matched_units % 500 == 0 or matched_units == total_units:
+                print(f'  matched units {matched_units}/{total_units} '
+                      f'(cell {cell_index + 1}/{len(cells)}, seed={seed})',
+                      flush=True)
             for blue_name, payload in matched.items():
-                row = {
+                summary = payload['summary']
+                if summary['attack_attempts'] == 0 and \
+                        summary['containment_given_attack'] is not None:
+                    raise RuntimeError('Containment defined without attack attempts')
+                yield {
                     'protocol': 'blue_policy_v2',
                     'case': case,
                     'target': target if target is not None else 'none',
@@ -88,11 +101,39 @@ def build_rows(*, calibration: dict, eval_count: int,
                     'frozen_thresholds': True,
                     'blue_parameters_json': json.dumps(payload['blue_kwargs'],
                                                        sort_keys=True),
-                    'source_revision': source_revision(),
-                    **payload['summary'],
+                    'source_revision': revision,
+                    **summary,
                 }
-                rows.append(row)
-    return rows, fairness_checks
+            # Drop traces promptly after the unit is written.
+            del matched
+    yield {'_fairness_summary': {
+        'matched_units_checked': matched_units,
+        'all_matched_red': True,
+        'all_matched_workload': True,
+        'all_matched_new_alert_evidence': True,
+        'note': 'Every matched unit verified; per-unit dump omitted for large runs.',
+    }}
+
+
+def stream_csv(path: Path, row_iter) -> tuple[int, dict]:
+    """Write rows to CSV as they are produced; return count and fairness summary."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    writer = None
+    count = 0
+    fairness_summary = None
+    with path.open('w', newline='', encoding='utf-8') as handle:
+        for item in row_iter:
+            if '_fairness_summary' in item:
+                fairness_summary = item['_fairness_summary']
+                continue
+            if writer is None:
+                writer = csv.DictWriter(handle, fieldnames=list(item.keys()))
+                writer.writeheader()
+            writer.writerow(item)
+            count += 1
+    if fairness_summary is None:
+        raise RuntimeError('Fairness summary missing from evaluation stream')
+    return count, fairness_summary
 
 
 def main() -> None:
@@ -112,12 +153,17 @@ def main() -> None:
     eval_count = 2 if args.smoke else args.evaluation_episodes
     mode = 'smoke' if args.smoke else 'evaluation'
 
-    rows, fairness_checks = build_rows(
-        calibration=calibration, eval_count=eval_count, smoke=args.smoke,
-    )
+    expected = expected_row_count(eval_count, args.smoke)
     csv_path = out_dir / (f'smoke_{args.episodes_name}' if args.smoke
                           else args.episodes_name)
-    save_csv(rows, csv_path)
+    print(f'Running {mode}: expected episode rows={expected}', flush=True)
+    count, fairness_summary = stream_csv(
+        csv_path,
+        iter_episode_rows(calibration=calibration, eval_count=eval_count,
+                          smoke=args.smoke),
+    )
+    if count != expected:
+        raise SystemExit(f'Row count mismatch: expected {expected}, got {count}')
 
     config = {
         'protocol': 'blue_policy_v2',
@@ -142,21 +188,14 @@ def main() -> None:
             'Identical new-alert severity/corroboration/attribution noise',
             'Blue may diverge on restrictions and follow-up evidence afterward',
         ],
-        'rows': len(rows),
+        'expected_rows': expected,
+        'rows': count,
         'output_csv': str(csv_path),
     }
     write_json(out_dir / ('smoke_experiment_config.json' if args.smoke
                           else 'experiment_config.json'), config)
     write_json(out_dir / ('smoke_fairness_checks.json' if args.smoke
-                          else 'fairness_checks.json'), {
-        'checks': fairness_checks,
-        'all_matched': all(
-            item['matched_red'] and item['matched_workload']
-            and item['matched_new_alert_evidence']
-            for item in fairness_checks
-        ),
-    })
-    # Refresh seed list artifact without touching legacy outputs/.
+                          else 'fairness_checks.json'), fairness_summary)
     write_json(out_dir / 'seed_lists.json', {
         'development_seeds': calibration['development_seeds'],
         'evaluation_seeds': config['evaluation_seeds'],
@@ -170,9 +209,9 @@ def main() -> None:
         'mode': mode,
     })
 
-    print(f'Wrote {csv_path} ({len(rows)} rows, mode={mode}).')
-    print('Fairness checks: matched Red, workloads, and new-alert evidence for every cell.')
-    print('Simulator outputs only — not final study conclusions.')
+    print(f'Wrote {csv_path} ({count} rows, mode={mode}).', flush=True)
+    print('Fairness checks passed for every matched unit.', flush=True)
+    print('Simulator outputs only — not final study conclusions.', flush=True)
 
 
 if __name__ == '__main__':
