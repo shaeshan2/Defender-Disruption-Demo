@@ -14,17 +14,34 @@ RED_KINDS = ('probe', 'provoke', 'attack')
 ALL_RED_ACTIONS = (('wait', 'none'),) + tuple((kind, t) for kind in RED_KINDS for t in TARGETS)
 
 
+# Explicit sensor-event kinds for Blue. Do not treat severity==0 alone as
+# "no alert": quiet turns and follow-up-only deliveries must be labelled.
+ALERT_NEW = 'new_alert'
+ALERT_FOLLOW_UP_ONLY = 'follow_up_only'
+ALERT_NONE = 'no_new_alert'
+ALERT_KINDS = (ALERT_NEW, ALERT_FOLLOW_UP_ONLY, ALERT_NONE)
+
+
 @dataclass(frozen=True)
 class Evidence:
     target: str
     severity: float
     corroboration: float
     repeated_alerts: int
+    alert_kind: str = ALERT_NEW
     follow_up_target: Optional[str] = None
     follow_up_score: Optional[float] = None
 
+    def __post_init__(self) -> None:
+        if self.alert_kind not in ALERT_KINDS:
+            raise ValueError(f'Unknown alert_kind: {self.alert_kind}')
+
     @property
     def risk_score(self) -> float:
+        # Risk is only meaningful for a newly generated alert. Quiet turns and
+        # follow-up-only deliveries must not invent a fresh risk signal.
+        if self.alert_kind != ALERT_NEW:
+            return 0.0
         return min(1.0, 0.67 * self.severity + 0.33 * self.corroboration
                    + min(0.14, 0.06 * self.repeated_alerts))
 
@@ -154,15 +171,37 @@ class Environment:
     def initial_red_observation(self) -> RedObservation:
         return RedObservation(0, 'start', 'none', 'normal', 0)
 
-    def _generate_evidence(self, kind: str, target: str) -> Evidence:
+    def _consume_pending_followup(self) -> tuple[Optional[str], Optional[float]]:
         # An extra sensor query carries some of the same environmental bias
         # as the original evidence; it does NOT reveal hidden ground truth.
-        follow_target, follow_score = None, None
-        if self.pending_followup is not None:
-            follow_target, corroboration_mean, shared_bias = self.pending_followup
-            follow_score = self._clip(corroboration_mean + 0.55 * shared_bias
-                                      + self.follow_rng.gauss(0, self._SIGMA[self.quality]))
-            self.pending_followup = None
+        if self.pending_followup is None:
+            return None, None
+        follow_target, corroboration_mean, shared_bias = self.pending_followup
+        follow_score = self._clip(corroboration_mean + 0.55 * shared_bias
+                                  + self.follow_rng.gauss(0, self._SIGMA[self.quality]))
+        self.pending_followup = None
+        return follow_target, follow_score
+
+    def _no_new_alert_evidence(self) -> Evidence:
+        # Quiet Red turn with no outstanding follow-up: no security alert,
+        # no repeat-count inflation, and no invented severity/corroboration.
+        return Evidence(target='none', severity=0.0, corroboration=0.0,
+                        repeated_alerts=0, alert_kind=ALERT_NONE)
+
+    def _follow_up_only_evidence(self) -> Evidence:
+        # Quiet Red turn that only delivers a previously requested follow-up.
+        # This is not a new alert and must not update last_alert_times.
+        follow_target, follow_score = self._consume_pending_followup()
+        if follow_target is None or follow_score is None:
+            raise RuntimeError('Follow-up-only evidence requires a pending follow-up')
+        return Evidence(target=follow_target, severity=0.0, corroboration=0.0,
+                        repeated_alerts=0, alert_kind=ALERT_FOLLOW_UP_ONLY,
+                        follow_up_target=follow_target, follow_up_score=follow_score)
+
+    def _generate_evidence(self, kind: str, target: str) -> Evidence:
+        # Probe / provoke / attack still create a new imperfect alert and may
+        # simultaneously deliver any outstanding follow-up for Blue.
+        follow_target, follow_score = self._consume_pending_followup()
 
         sigma = self._SIGMA[self.quality]
         mu_sev, mu_cor = self._MEAN[kind]
@@ -179,15 +218,22 @@ class Environment:
         recent = [x for x in self.last_alert_times[observed_target] if x >= self.t - 3]
         self.last_alert_times[observed_target] = recent + [self.t]
         return Evidence(observed_target, severity, corroboration, len(recent),
+                        alert_kind=ALERT_NEW,
                         follow_up_target=follow_target, follow_up_score=follow_score)
 
     def _apply_blue(self, decision: BlueDecision, activity: str, red_target: str,
                     evidence: Evidence, shared_bias: float = 0.0) -> None:
         if decision.kind not in ('monitor', 'gather', 'restrict', 'block'):
             raise ValueError('Unknown Blue action')
+        # Monitor may target 'none' on quiet turns with no alert evidence.
+        if decision.kind == 'monitor' and decision.target == 'none':
+            return
         if decision.target not in TARGETS:
             raise ValueError('Unknown Blue target')
         if decision.kind == 'gather':
+            # Follow-ups are only requested against a real new alert.
+            if evidence.alert_kind != ALERT_NEW:
+                raise ValueError('Gather requires a new alert')
             # The requested follow-up arrives next turn and remains imperfect.
             # It shares part of the bias of the current simulated event.
             mu_cor = self._MEAN[activity][1]
@@ -215,10 +261,19 @@ class Environment:
         kind, actual_target = red_action
         if red_action not in ALL_RED_ACTIONS:
             raise ValueError('Invalid Red action')
-        # Attacker WAIT still leaves ordinary corporate activity and telemetry.
-        observed_activity = 'benign' if kind == 'wait' else kind
-        telemetry_target = ('alice' if self.benign_rng.random() < 0.5 else 'bob') if kind == 'wait' else actual_target
-        evidence = self._generate_evidence(observed_activity, telemetry_target)
+        # WAIT no longer fabricates a benign security alert. Ordinary employee
+        # work still runs below; only an outstanding follow-up is delivered.
+        if kind == 'wait':
+            if self.pending_followup is not None:
+                evidence = self._follow_up_only_evidence()
+            else:
+                evidence = self._no_new_alert_evidence()
+            # Activity label for unnecessary-intervention accounting only.
+            # There is no new alert mean; gather cannot be newly requested here.
+            observed_activity = 'benign'
+        else:
+            observed_activity = kind
+            evidence = self._generate_evidence(observed_activity, actual_target)
         blue_decision: BlueDecision = blue_policy.decide(evidence)
         if not isinstance(blue_decision, BlueDecision):
             raise TypeError('Blue must return BlueDecision')
@@ -310,6 +365,7 @@ class Environment:
         self._prior_red_observation = next_observation
         self.metrics.trajectory.append({
             't': self.t, 'red_kind': kind, 'red_target': actual_target,
+            'alert_kind': evidence.alert_kind,
             'evidence_target': evidence.target,
             'severity': round(evidence.severity, 3),
             'corroboration': round(evidence.corroboration, 3),

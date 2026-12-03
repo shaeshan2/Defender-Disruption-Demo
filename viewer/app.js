@@ -51,10 +51,17 @@ function renderPanel(side) {
   }).join(" &nbsp; · &nbsp; ");
   const followup = frame.follow_up === null ? "none" :
     `${frame.follow_up.toFixed(2)} for ${label(frame.follow_up_target)}`;
+  const alertKind = frame.alert_kind || "new_alert";
+  const blueSaw = alertKind === "no_new_alert"
+    ? "No new alert"
+    : alertKind === "follow_up_only"
+      ? `Follow-up only for <b>${esc(label(frame.follow_up_target || frame.evidence_target))}</b> · score ${frame.follow_up === null ? "—" : frame.follow_up.toFixed(2)} · not a new alert`
+      : `New alert on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}`;
   $("details-"+side).innerHTML = `
     <div class="summary-bar"><span>BLUE-CAUSED WORK LOST <strong>${frame.blue_lost_work_cum} / ${requests}</strong></span><span>EPISODE TOTAL <strong>${run.metrics.blue_lost_work}</strong></span></div>
     <div class="detail-row"><span class="label">RED DID</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))}</span></div>
-    <div class="detail-row"><span class="label">BLUE SAW</span><span>Alert on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}</span></div>
+    <div class="detail-row"><span class="label">SENSOR</span><span><b>${esc(alertKind.replaceAll("_"," ").toUpperCase())}</b></span></div>
+    <div class="detail-row"><span class="label">BLUE SAW</span><span>${blueSaw}</span></div>
     <div class="detail-row"><span class="label">BLUE DID</span><span><b>${esc(frame.blue_kind.toUpperCase())}</b> ${esc(label(frame.blue_target))}${frame.intervention_unnecessary ? ' <em>· no attack to contain on this resource</em>' : ''}</span></div>
     <div class="detail-row"><span class="label">FOLLOW-UP</span><span>${esc(followup)}</span></div>
     <div class="detail-row"><span class="label">WORK</span><span>${outcomes}</span></div>`;
@@ -173,9 +180,14 @@ function renderCartoonScene(frame, number, speed) {
   const continuing = Object.entries(state).filter(([resource,status]) => status !== "normal" &&
     !(["restrict","block"].includes(frame.blue_kind) && frame.blue_target === resource));
   const oldAction = continuing.length ? `EARLIER ACTION STILL ACTIVE: ${continuing.map(([r,s]) => `${label(r)} ${s.toUpperCase()}`).join(" · ")}` : "";
+  const alertKind = frame.alert_kind || "new_alert";
+  const sensorLabel = alertKind === "no_new_alert" ? "NO NEW ALERT"
+    : alertKind === "follow_up_only" ? `FOLLOW-UP ONLY ${label(frame.follow_up_target || frame.evidence_target)}`
+    : `NEW ALERT ${label(frame.evidence_target)}`;
   const packets = [
     frame.red_kind !== "wait" ? scenePacket("red",frame.red_target,"red-packet",0,speed) : "",
-    scenePacket(frame.evidence_target,"blue","alert-packet",310,speed),
+    alertKind === "new_alert" ? scenePacket(frame.evidence_target,"blue","alert-packet",310,speed) : "",
+    alertKind === "follow_up_only" ? scenePacket(frame.follow_up_target || frame.evidence_target,"blue","alert-packet",310,speed) : "",
     frame.blue_kind !== "monitor" ? scenePacket("blue",frame.blue_target,"blue-packet",720,speed) : "",
     ...frame.work_events.filter(e => e.attempted).map((e,i) => scenePacket(e.worker,"shared_service",
       e.outcome === "success" ? "work-packet" : "failed-packet",1060+i*110,speed))
@@ -189,7 +201,7 @@ function renderCartoonScene(frame, number, speed) {
     ${sceneActor("red","normal",frame)}${sceneActor("blue","normal",frame)}
     ${sceneActor("alice",state.alice,frame,work.alice)}${sceneActor("bob",state.bob,frame,work.bob)}
     ${sceneActor("shared_service",state.shared_service,frame)}${packets}
-    <div class="scene-sequence"><span class="red-step">RED <b>${esc(redAction)}</b></span><i>➜</i><span>ALERT <b>${esc(label(frame.evidence_target))}</b></span><i>➜</i><span class="blue-step">BLUE <b>${esc(action)}</b></span></div>
+    <div class="scene-sequence"><span class="red-step">RED <b>${esc(redAction)}</b></span><i>➜</i><span>${esc(sensorLabel)}</span><i>➜</i><span class="blue-step">BLUE <b>${esc(action)}</b></span></div>
     ${oldAction ? `<div class="scene-continuing">${esc(oldAction)}</div>` : ""}
   </div>`;
 }

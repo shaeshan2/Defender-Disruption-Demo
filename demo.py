@@ -24,11 +24,12 @@ def main():
                           else 'mixed')
     summary, trace = run_episode(args.blue, red, args.seed, args.quality)
     print(f'\nDEMONSTRATION ONLY — Blue={args.blue}, Red={args.red}, evidence={args.quality}')
-    print('t   red activity       evidence(sev,cor)     Blue response       visible to Red')
-    print('-' * 87)
+    print('t   red activity       alert_kind      evidence(sev,cor)  Blue response       visible to Red')
+    print('-' * 104)
     for x in trace:
         print(f"{x['t']:02d}  {x['red_kind']:<8} {x['red_target']:<13} "
-              f"{x['severity']:.2f},{x['corroboration']:.2f}  "
+              f"{x['alert_kind']:<14} "
+              f"{x['severity']:.2f},{x['corroboration']:.2f}         "
               f"{x['blue_kind']:<9} {x['blue_target']:<13} "
               f"{x['red_visible_consequence']}")
     print('\nSimulation-only episode summary (NOT study results):')

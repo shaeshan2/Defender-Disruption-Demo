@@ -4,9 +4,113 @@ import unittest
 from agents import ScriptedRed
 from experiment import run_episode, train_red
 from export_replays import export_comparison
-from policies import BLUE_POLICIES
-from simcore import Environment
+from policies import BLUE_POLICIES, GatherBlue, ImmediateBlue, StagedBlue
+from simcore import (ALERT_FOLLOW_UP_ONLY, ALERT_NEW, ALERT_NONE,
+                     Environment)
 from summarize_results import summarize
+
+
+class QuietWaitAlertBehaviour(unittest.TestCase):
+    """WAIT must not invent benign alerts; follow-ups may still arrive."""
+
+    def test_repeated_quiet_turns_generate_zero_new_alerts(self):
+        env = Environment(seed=42, horizon=8)
+        blue = ImmediateBlue()
+        for _ in range(env.horizon):
+            _, _, _, details = env.step(('wait', 'none'), blue)
+            self.assertEqual(details['alert_kind'], ALERT_NONE)
+            self.assertEqual(details['severity'], 0.0)
+            self.assertEqual(details['corroboration'], 0.0)
+            self.assertEqual(details['repeated_alerts'], 0)
+            self.assertEqual(details['blue_kind'], 'monitor')
+        self.assertEqual(sum(len(times) for times in env.last_alert_times.values()), 0)
+        self.assertTrue(all(turn['alert_kind'] == ALERT_NONE
+                            for turn in env.metrics.trajectory))
+
+    def test_no_red_episodes_do_not_start_new_blue_interventions(self):
+        for policy in BLUE_POLICIES:
+            with self.subTest(policy=policy):
+                summary, trace = run_episode(policy, ScriptedRed('no_red'), seed=99)
+                self.assertTrue(all(turn['alert_kind'] == ALERT_NONE for turn in trace))
+                self.assertTrue(all(turn['blue_kind'] == 'monitor' for turn in trace))
+                self.assertEqual(summary['blocks'], 0)
+                self.assertEqual(summary['restrictions'], 0)
+                self.assertEqual(summary['unnecessary_interventions'], 0)
+                self.assertEqual(summary['blue_lost_work'], 0)
+
+    def test_follow_up_can_arrive_during_quiet_turn(self):
+        env = Environment(seed=7, quality='high', horizon=5)
+        # High quality + low gather threshold makes a follow-up request likely
+        # after a real alert, then WAIT delivers FOLLOW-UP ONLY.
+        blue = GatherBlue(low=0.05, high=0.99, secondary_threshold=0.99)
+        _, _, _, first = env.step(('provoke', 'shared_service'), blue)
+        self.assertEqual(first['alert_kind'], ALERT_NEW)
+        self.assertEqual(first['blue_kind'], 'gather')
+        self.assertIsNotNone(env.pending_followup)
+        alert_snapshot = {t: list(times) for t, times in env.last_alert_times.items()}
+        _, _, _, quiet = env.step(('wait', 'none'), blue)
+        self.assertEqual(quiet['alert_kind'], ALERT_FOLLOW_UP_ONLY)
+        self.assertIsNotNone(quiet['follow_up'])
+        self.assertEqual(quiet['follow_up_target'], first['blue_target'])
+        self.assertEqual(quiet['severity'], 0.0)
+        self.assertEqual(quiet['corroboration'], 0.0)
+        self.assertEqual(quiet['repeated_alerts'], 0)
+        self.assertEqual(env.last_alert_times, alert_snapshot)
+        self.assertIsNone(env.pending_followup)
+
+    def test_existing_restrictions_remain_active_and_expire_on_quiet_turns(self):
+        env = Environment(seed=11, quality='high', horizon=6)
+        blue = StagedBlue(low=0.05, high=0.99, repetition_required=99)
+        _, _, _, first = env.step(('provoke', 'alice'), blue)
+        self.assertEqual(first['blue_kind'], 'restrict')
+        self.assertEqual(first['resource_status']['alice'], 'degraded')
+        # Restrict duration is 2 turns from application time t=0, so it is
+        # still active at t=1 and expired once the clock reaches t=2.
+        _, _, _, still = env.step(('wait', 'none'), blue)
+        self.assertEqual(still['alert_kind'], ALERT_NONE)
+        self.assertEqual(still['blue_kind'], 'monitor')
+        self.assertEqual(still['resource_status']['alice'], 'degraded')
+        _, _, _, expired = env.step(('wait', 'none'), blue)
+        self.assertEqual(expired['alert_kind'], ALERT_NONE)
+        self.assertEqual(expired['resource_status']['alice'], 'normal')
+
+    def test_red_actions_still_produce_new_alert_evidence(self):
+        env = Environment(seed=13, horizon=4)
+        blue = ImmediateBlue(threshold=1.1)  # never block; observe alerts only
+        for action in (('probe', 'bob'), ('provoke', 'shared_service'),
+                       ('attack', 'alice')):
+            _, _, _, details = env.step(action, blue)
+            self.assertEqual(details['alert_kind'], ALERT_NEW)
+            self.assertGreater(details['severity'] + details['corroboration'], 0.0)
+        self.assertGreater(sum(len(times) for times in env.last_alert_times.values()), 0)
+
+    def test_quiet_turns_do_not_inflate_repeated_alert_counters(self):
+        env = Environment(seed=21, quality='high', horizon=6)
+        blue = ImmediateBlue(threshold=1.1)
+        _, _, _, alert = env.step(('provoke', 'bob'), blue)
+        self.assertEqual(alert['alert_kind'], ALERT_NEW)
+        counted_after_alert = {t: list(times) for t, times in env.last_alert_times.items()}
+        for _ in range(2):
+            _, _, _, quiet = env.step(('wait', 'none'), blue)
+            self.assertEqual(quiet['alert_kind'], ALERT_NONE)
+            self.assertEqual(quiet['repeated_alerts'], 0)
+            self.assertEqual(
+                {t: list(times) for t, times in env.last_alert_times.items()},
+                counted_after_alert,
+            )
+        # Still inside the 3-turn window: the next real alert may count the
+        # earlier real alert once, but quiet turns must not have added extras.
+        _, _, _, again = env.step(('provoke', 'bob'), blue)
+        self.assertEqual(again['alert_kind'], ALERT_NEW)
+        self.assertEqual(again['repeated_alerts'], 1)
+
+    def test_fixed_seeds_remain_reproducible_after_quiet_wait_fix(self):
+        first = run_episode('gather', ScriptedRed('no_red'), seed=4242)
+        second = run_episode('gather', ScriptedRed('no_red'), seed=4242)
+        self.assertEqual(first, second)
+        mixed_a = run_episode('staged', ScriptedRed('mixed'), seed=777)
+        mixed_b = run_episode('staged', ScriptedRed('mixed'), seed=777)
+        self.assertEqual(mixed_a, mixed_b)
 
 
 class SimulationInvariants(unittest.TestCase):
