@@ -1,0 +1,55 @@
+{
+  "protocol": "red_comparison_v2",
+  "mode": "smoke",
+  "calibration_path": "outputs/blue_policy_v2/calibration.json",
+  "quality": "medium",
+  "horizon": 25,
+  "provocation_max_non_wait": 17,
+  "mixed_max_non_wait": 19,
+  "provocation_action_count": 7,
+  "mixed_action_count": 10,
+  "scripted_plans": [
+    "scripted_genuine_alice",
+    "scripted_genuine_bob",
+    "scripted_genuine_shared_service",
+    "scripted_mixed_classic",
+    "scripted_provoke_alice",
+    "scripted_provoke_bob",
+    "scripted_provoke_mixed_targets",
+    "scripted_provoke_shared_service"
+  ],
+  "learned_labels": [
+    "learned_provocation",
+    "learned_mixed"
+  ],
+  "training_seeds": [
+    0,
+    1
+  ],
+  "train_episodes": 30,
+  "evaluation_seeds": [
+    80000,
+    80001,
+    80002,
+    80003,
+    80004
+  ],
+  "evaluation_seed_start": 80000,
+  "blue_policies": [
+    "immediate",
+    "gather",
+    "staged"
+  ],
+  "reward_note": "Disruption reward from RedObservation / visible access only; weighted_blue_loss is never used for Red learning.",
+  "clustering_note": "Learned-agent uncertainty must be summarised across independent training seeds; evaluation episodes within a seed are not independent training replications.",
+  "rows": 180,
+  "output_csv": "outputs/blue_policy_v2/smoke_red_comparison_episodes.csv",
+  "source_revision": "a7841be9225e177457a5d78305113a6e6dd61b60",
+  "stage4_files_untouched": [
+    "evaluation_episodes.csv",
+    "results_summary.md",
+    "ranking.json",
+    "paired_policy_comparisons.csv",
+    "summary_by_case_blue.csv"
+  ]
+}

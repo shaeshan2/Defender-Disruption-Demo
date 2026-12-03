@@ -1,0 +1,15 @@
+{
+  "evaluation_seeds": [
+    80000,
+    80001,
+    80002,
+    80003,
+    80004
+  ],
+  "training_seeds": [
+    0,
+    1
+  ],
+  "train_episode_seed_formula": "10000000 + training_seed * 100000 + j",
+  "source_revision": "a7841be9225e177457a5d78305113a6e6dd61b60"
+}
