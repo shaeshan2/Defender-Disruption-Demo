@@ -27,28 +27,35 @@ class ScriptedRed:
 class QLearningRed:
     """No hidden-state fields; state keys use RedObservation only."""
     def __init__(self, seed: int, alpha: float = 0.16, gamma: float = 0.93,
-                 epsilon: float = 0.30):
+                 epsilon: float = 0.30,
+                 allowed_actions: tuple[tuple[str, str], ...] | None = None):
         self.rng = random.Random(seed)
         self.alpha = alpha
         self.gamma = gamma
         self.epsilon = epsilon
-        self.q = defaultdict(lambda: [0.0] * len(ALL_RED_ACTIONS))
+        self.actions = (ALL_RED_ACTIONS if allowed_actions is None
+                        else tuple(allowed_actions))
+        if (not self.actions or len(set(self.actions)) != len(self.actions)
+                or any(action not in ALL_RED_ACTIONS for action in self.actions)):
+            raise ValueError('allowed_actions must be distinct valid Red actions')
+        self.action_index = {action: i for i, action in enumerate(self.actions)}
+        self.q = defaultdict(lambda: [0.0] * len(self.actions))
         self.training = True
 
     def act(self, obs: RedObservation, t: int) -> tuple[str, str]:
         values = (self.q[obs.state_key()] if self.training else
-                  self.q.get(obs.state_key(), [0.0] * len(ALL_RED_ACTIONS)))
+                  self.q.get(obs.state_key(), [0.0] * len(self.actions)))
         if self.training and self.rng.random() < self.epsilon:
             idx = self.rng.randrange(len(values))
         else:
             max_q = max(values)
             # Deterministic tie-breaking to keep evaluation reproducible.
             idx = next(i for i, val in enumerate(values) if val == max_q)
-        return ALL_RED_ACTIONS[idx]
+        return self.actions[idx]
 
     def update(self, old: RedObservation, action: tuple[str, str],
                reward: float, new: RedObservation, done: bool) -> None:
-        i = ALL_RED_ACTIONS.index(action)
+        i = self.action_index[action]
         current = self.q[old.state_key()][i]
         bootstrapped = 0.0 if done else self.gamma * max(self.q[new.state_key()])
         self.q[old.state_key()][i] = current + self.alpha * (reward + bootstrapped - current)
@@ -59,4 +66,4 @@ class QLearningRed:
 
     def qtable_stats(self) -> dict:
         return {'observed_states': len(self.q),
-                'state_action_entries': len(self.q) * len(ALL_RED_ACTIONS)}
+                'state_action_entries': len(self.q) * len(self.actions)}

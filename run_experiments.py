@@ -44,6 +44,23 @@ def main():
                     print(f'{policy:9} quality={quality:6} Red={objective:12} '
                           f'seed={train_idx} blue_loss={compact_mean(group,"weighted_blue_loss"):.2f} '
                           f'compromise={compact_mean(group,"any_compromise"):.2f}')
+                # This isolates defender-induced disruption: Red can learn
+                # to probe or provoke, but cannot make a genuine attack.
+                provocation_agent = train_red(
+                    policy, training_seed=7 + train_idx,
+                    episodes=args.train_episodes, quality=quality,
+                    action_mode='provocation_only', blue_kwargs=kwargs,
+                )
+                group = evaluate(policy, provocation_agent, seeds=eval_seeds,
+                                 quality=quality, blue_kwargs=kwargs)
+                for row in group:
+                    row['red'] = 'QLearningRed_provocation'
+                    row['training_seed'] = train_idx
+                    row['scenario'] = 'adaptive_provocation'
+                rows.extend(group)
+                print(f'{policy:9} quality={quality:6} Red=provocation  '
+                      f'seed={train_idx} blue_loss={compact_mean(group,"weighted_blue_loss"):.2f} '
+                      f'compromise={compact_mean(group,"any_compromise"):.2f}')
             for scenario in ('no_red', 'provocation', 'genuine', 'mixed'):
                 group = evaluate(policy, ScriptedRed(scenario), seeds=eval_seeds,
                                  quality=quality, blue_kwargs=kwargs)

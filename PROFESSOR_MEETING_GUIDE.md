@@ -82,11 +82,12 @@ py -3 -m unittest discover -s tests -v
 py -3 demo.py --blue immediate --red scripted --seed 1234
 py -3 demo.py --blue staged --red scripted --seed 1234
 py -3 demo.py --blue gather --red learned --quality low --train-episodes 250 --seed 1234
+py -3 demo.py --blue gather --red learned-provocation --quality low --train-episodes 250 --seed 1234
 ```
 
 If `py -3` is unavailable, use `python`. On macOS/Linux if you extracted elsewhere, change the directory path accordingly.
 
-You should see 15 unit tests pass, a 25-line researcher/debug trace, and a simulation-only summary. **These are functionality checks, not statistical research findings.**
+You should see seven tests pass in this code snapshot, a 25-line researcher/debug trace, and a simulation-only summary. **These are functionality checks, not statistical research findings.**
 
 ### Step C: pilot-only calibration and experiment runner
 
@@ -151,6 +152,7 @@ After the full experiment, add a *separate* **Section 7 Results**, followed by *
 
 - **No-Red control:** all action selections are wait, so every failure from a Blue restriction is due to response rather than genuine attack. Used to validate incidental false responses.
 - **Provocation-only:** may provoke Blue to block legitimate workers without directly compromising a resource.
+- **Learned provocation-only:** Q-learning Red is limited to wait, probe, and provoke; compare it with the scripted provocation baseline to test adaptation without genuine attacks.
 - **Guaranteed genuine-attack challenge:** scripted attacks are attempted; use this for baseline attack containment and calibration.
 - **Mixed adaptive challenge:** trained Red chooses freely between waiting, probing, provoking and genuine attack, then observes consequences for later choices.
 
@@ -202,7 +204,7 @@ Start with 1,000 training episodes for each independently trained Red configurat
 
 **2:45–3:50:** Run `python3 demo.py --blue staged --red learned --train-episodes 250 --seed 1234`, describe one Red/Blue turn and a resulting availability outcome.
 
-**3:50–4:25:** Show unit tests and the three separate work-loss counters; point out that the Q-learning reward does not use private user-work metrics.
+**3:50–4:25:** Show the seven current tests and the separate work-loss counters; point out that the Q-learning reward does not use private user-work metrics.
 
 **4:25–5:00:** Show your proposed seed-separated comparison and ask for professor feedback on whether the scenario abstractions and chosen threat model are reasonable.
 
@@ -224,7 +226,7 @@ Start with 1,000 training episodes for each independently trained Red configurat
 
 ## 9. Validation checklist before making a scientific claim
 
-- [ ] 15 smoke/invariant tests pass (add more as models evolve).
+- [ ] Seven current research-accounting and repeatability tests pass (add more as models evolve).
 - [ ] No hidden truth leaks into Red or Blue observations or Red rewards.
 - [ ] No fake compromise occurs in provocation-only scenarios.
 - [ ] Work-loss cause partition always sums to work attempted.

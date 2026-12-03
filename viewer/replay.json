@@ -1,0 +1,3171 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_researcher_replay",
+  "metadata": {
+    "red_mode": "scripted-provocation",
+    "quality": "low",
+    "evaluation_seed": 1234,
+    "training_seed": null,
+    "training_episodes": null,
+    "comparison_note": "The scripted Red action sequence is the same in each policy run."
+  },
+  "runs": {
+    "immediate": {
+      "policy_parameters": {
+        "threshold": 0.7
+      },
+      "metrics": {
+        "attempted_work": 45,
+        "blue_lost_work": 18,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "weighted_blue_loss": 18.0,
+        "attack_attempts": 0,
+        "attack_prevented_steps": 0,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": null,
+        "unnecessary_interventions": 5,
+        "blocks": 5,
+        "restrictions": 0,
+        "mean_observed_response_delay": null,
+        "responses_observed": 0,
+        "attacked_resources": 0,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.756,
+          "corroboration": 0.0,
+          "risk_score": 0.506,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.314,
+          "corroboration": 0.085,
+          "risk_score": 0.299,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.696,
+          "corroboration": 0.764,
+          "risk_score": 0.719,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "bob",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "blocked",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.902,
+          "corroboration": 0.491,
+          "risk_score": 0.887,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "blocked",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 3,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.231,
+          "risk_score": 0.196,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "blocked",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.004,
+          "corroboration": 0.0,
+          "risk_score": 0.063,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.12,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.668,
+          "corroboration": 0.0,
+          "risk_score": 0.447,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.035,
+          "corroboration": 0.35,
+          "risk_score": 0.199,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.274,
+          "risk_score": 0.82,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 6,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.945,
+          "corroboration": 0.0,
+          "risk_score": 0.693,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.634,
+          "corroboration": 0.0,
+          "risk_score": 0.425,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 10,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.335,
+          "risk_score": 0.9,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 12,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.467,
+          "corroboration": 0.496,
+          "risk_score": 0.536,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 14,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.261,
+          "corroboration": 0.418,
+          "risk_score": 0.313,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.682,
+          "corroboration": 0.0,
+          "risk_score": 0.517,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.003,
+          "corroboration": 0.398,
+          "risk_score": 0.193,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.121,
+          "corroboration": 0.362,
+          "risk_score": 0.201,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.002,
+          "corroboration": 0.0,
+          "risk_score": 0.122,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.577,
+          "corroboration": 0.181,
+          "risk_score": 0.566,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.301,
+          "corroboration": 0.394,
+          "risk_score": 0.392,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.582,
+          "corroboration": 0.456,
+          "risk_score": 0.54,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.0,
+          "corroboration": 0.183,
+          "risk_score": 0.121,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.912,
+          "corroboration": 0.288,
+          "risk_score": 0.766,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "blocked",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 17,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.519,
+          "corroboration": 0.468,
+          "risk_score": 0.622,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "blocked",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    },
+    "gather": {
+      "policy_parameters": {
+        "low": 0.39999999999999997,
+        "high": 0.77,
+        "secondary_threshold": 0.6
+      },
+      "metrics": {
+        "attempted_work": 45,
+        "blue_lost_work": 22,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "weighted_blue_loss": 22.0,
+        "attack_attempts": 0,
+        "attack_prevented_steps": 0,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": null,
+        "unnecessary_interventions": 5,
+        "blocks": 5,
+        "restrictions": 0,
+        "mean_observed_response_delay": null,
+        "responses_observed": 0,
+        "attacked_resources": 0,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.756,
+          "corroboration": 0.0,
+          "risk_score": 0.506,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.314,
+          "corroboration": 0.085,
+          "risk_score": 0.299,
+          "repeated_alerts": 1,
+          "follow_up_target": "shared_service",
+          "follow_up": 0.591,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.696,
+          "corroboration": 0.764,
+          "risk_score": 0.719,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.902,
+          "corroboration": 0.491,
+          "risk_score": 0.887,
+          "repeated_alerts": 2,
+          "follow_up_target": "bob",
+          "follow_up": 0.308,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.231,
+          "risk_score": 0.196,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 3,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.004,
+          "corroboration": 0.0,
+          "risk_score": 0.063,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.12,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.668,
+          "corroboration": 0.0,
+          "risk_score": 0.447,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.035,
+          "corroboration": 0.35,
+          "risk_score": 0.199,
+          "repeated_alerts": 1,
+          "follow_up_target": "alice",
+          "follow_up": 0.012,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.274,
+          "risk_score": 0.82,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.945,
+          "corroboration": 0.0,
+          "risk_score": 0.693,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 7,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.634,
+          "corroboration": 0.0,
+          "risk_score": 0.425,
+          "repeated_alerts": 0,
+          "follow_up_target": "shared_service",
+          "follow_up": 0.188,
+          "blue_kind": "gather",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 9,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.335,
+          "risk_score": 0.9,
+          "repeated_alerts": 2,
+          "follow_up_target": "alice",
+          "follow_up": 0.555,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 11,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.467,
+          "corroboration": 0.496,
+          "risk_score": 0.536,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 13,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.261,
+          "corroboration": 0.418,
+          "risk_score": 0.313,
+          "repeated_alerts": 0,
+          "follow_up_target": "alice",
+          "follow_up": 0.867,
+          "blue_kind": "block",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "blocked",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 15,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.682,
+          "corroboration": 0.0,
+          "risk_score": 0.517,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "blocked",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 16,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.003,
+          "corroboration": 0.398,
+          "risk_score": 0.193,
+          "repeated_alerts": 1,
+          "follow_up_target": "shared_service",
+          "follow_up": 1.0,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "blocked",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.121,
+          "corroboration": 0.362,
+          "risk_score": 0.201,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 20,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.002,
+          "corroboration": 0.0,
+          "risk_score": 0.122,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.577,
+          "corroboration": 0.181,
+          "risk_score": 0.566,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.301,
+          "corroboration": 0.394,
+          "risk_score": 0.392,
+          "repeated_alerts": 1,
+          "follow_up_target": "shared_service",
+          "follow_up": 0.349,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.582,
+          "corroboration": 0.456,
+          "risk_score": 0.54,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.0,
+          "corroboration": 0.183,
+          "risk_score": 0.121,
+          "repeated_alerts": 1,
+          "follow_up_target": "bob",
+          "follow_up": 0.126,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.912,
+          "corroboration": 0.288,
+          "risk_score": 0.766,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.519,
+          "corroboration": 0.468,
+          "risk_score": 0.622,
+          "repeated_alerts": 2,
+          "follow_up_target": "alice",
+          "follow_up": 0.373,
+          "blue_kind": "gather",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 22,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    },
+    "staged": {
+      "policy_parameters": {
+        "low": 0.30000000000000004,
+        "high": 0.5900000000000001,
+        "repetition_required": 2
+      },
+      "metrics": {
+        "attempted_work": 45,
+        "blue_lost_work": 23,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "weighted_blue_loss": 23.0,
+        "attack_attempts": 0,
+        "attack_prevented_steps": 0,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": null,
+        "unnecessary_interventions": 16,
+        "blocks": 3,
+        "restrictions": 13,
+        "mean_observed_response_delay": null,
+        "responses_observed": 0,
+        "attacked_resources": 0,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.756,
+          "corroboration": 0.0,
+          "risk_score": 0.506,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.314,
+          "corroboration": 0.085,
+          "risk_score": 0.299,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 3,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.696,
+          "corroboration": 0.764,
+          "risk_score": 0.719,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "bob",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "degraded",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 3,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.902,
+          "corroboration": 0.491,
+          "risk_score": 0.887,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "degraded",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.231,
+          "risk_score": 0.196,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 6,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.004,
+          "corroboration": 0.0,
+          "risk_score": 0.063,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 7,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.12,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 7,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.668,
+          "corroboration": 0.0,
+          "risk_score": 0.447,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 7,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.035,
+          "corroboration": 0.35,
+          "risk_score": 0.199,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.274,
+          "risk_score": 0.82,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.945,
+          "corroboration": 0.0,
+          "risk_score": 0.693,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 10,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.634,
+          "corroboration": 0.0,
+          "risk_score": 0.425,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 11,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 1.0,
+          "corroboration": 0.335,
+          "risk_score": 0.9,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 13,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "alice",
+          "severity": 0.467,
+          "corroboration": 0.496,
+          "risk_score": 0.536,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 15,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "bob",
+          "severity": 0.261,
+          "corroboration": 0.418,
+          "risk_score": 0.313,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "bob",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "degraded",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 17,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.682,
+          "corroboration": 0.0,
+          "risk_score": 0.517,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "degraded",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.003,
+          "corroboration": 0.398,
+          "risk_score": 0.193,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.121,
+          "corroboration": 0.362,
+          "risk_score": 0.201,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "alice",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.002,
+          "corroboration": 0.0,
+          "risk_score": 0.122,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 18,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "shared_service",
+          "severity": 0.577,
+          "corroboration": 0.181,
+          "risk_score": 0.566,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 19,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.301,
+          "corroboration": 0.394,
+          "risk_score": 0.392,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": false,
+              "outcome": "idle"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 20,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.582,
+          "corroboration": 0.456,
+          "risk_score": 0.54,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "bob",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "degraded",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 21,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.0,
+          "corroboration": 0.183,
+          "risk_score": 0.121,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "bob",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "degraded",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 21,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "evidence_target": "alice",
+          "severity": 0.912,
+          "corroboration": 0.288,
+          "risk_score": 0.766,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "alice",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "success"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "success"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 21,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "provoke",
+          "red_target": "shared_service",
+          "evidence_target": "bob",
+          "severity": 0.519,
+          "corroboration": 0.468,
+          "risk_score": 0.622,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "bob",
+          "intervention_unnecessary": true,
+          "resource_status": {
+            "alice": "degraded",
+            "bob": "blocked",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "attempted": true,
+              "outcome": "blue_loss"
+            },
+            {
+              "worker": "bob",
+              "attempted": true,
+              "outcome": "blue_loss"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 23,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    }
+  }
+}
