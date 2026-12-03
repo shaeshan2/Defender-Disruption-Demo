@@ -1,0 +1,11 @@
+{
+  "protocol": "blue_policy_v2",
+  "source_revision": "074997055e30670db515e086eb7e4d7613e7356b",
+  "episodes_path": "outputs/blue_policy_v2/evaluation_episodes.csv",
+  "rows": 28500,
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 20261202,
+  "sampling_unit": "matched (case, target, quality, seed) episode",
+  "interval": "percentile paired bootstrap 95% CI on mean difference",
+  "containment_rule": "undefined when attack_attempts == 0"
+}

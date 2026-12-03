@@ -1,0 +1,25 @@
+blue,family,learned_label,scripted_label,metric,mean_diff_learned_minus_scripted,ci_low,ci_high,n_learned_clusters,n_scripted_seeds,replicates,note
+immediate,provocation,learned_provocation,scripted_provoke_alice,blue_loss_per_100,-1.042382,-3.378926,1.249535,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,provocation,learned_provocation,scripted_provoke_bob,blue_loss_per_100,-0.614811,-2.967763,1.691487,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,provocation,learned_provocation,scripted_provoke_mixed_targets,blue_loss_per_100,4.52055,2.119369,6.706888,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,provocation,learned_provocation,scripted_provoke_shared_service,blue_loss_per_100,-0.865557,-3.280835,1.595201,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,mixed,learned_mixed,scripted_genuine_alice,blue_loss_per_100,20.470517,18.24095,23.386242,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,mixed,learned_mixed,scripted_genuine_bob,blue_loss_per_100,20.58224,18.386911,23.449631,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,mixed,learned_mixed,scripted_genuine_shared_service,blue_loss_per_100,20.516541,18.163598,23.425779,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+immediate,mixed,learned_mixed,scripted_mixed_classic,blue_loss_per_100,11.758671,9.050613,15.328722,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,provocation,learned_provocation,scripted_provoke_alice,blue_loss_per_100,-2.111347,-4.272824,0.026772,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,provocation,learned_provocation,scripted_provoke_bob,blue_loss_per_100,-2.123514,-4.231382,-0.089303,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,provocation,learned_provocation,scripted_provoke_mixed_targets,blue_loss_per_100,1.654404,-0.768591,3.871828,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,provocation,learned_provocation,scripted_provoke_shared_service,blue_loss_per_100,-1.920369,-4.116746,0.248152,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,mixed,learned_mixed,scripted_genuine_alice,blue_loss_per_100,23.627472,21.592085,25.632951,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,mixed,learned_mixed,scripted_genuine_bob,blue_loss_per_100,23.831395,21.75667,25.881875,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,mixed,learned_mixed,scripted_genuine_shared_service,blue_loss_per_100,23.709816,21.562908,25.855875,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+gather,mixed,learned_mixed,scripted_mixed_classic,blue_loss_per_100,12.758869,10.359583,15.203946,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,provocation,learned_provocation,scripted_provoke_alice,blue_loss_per_100,-4.662602,-7.006972,-1.994298,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,provocation,learned_provocation,scripted_provoke_bob,blue_loss_per_100,-4.708005,-7.140177,-1.902358,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,provocation,learned_provocation,scripted_provoke_mixed_targets,blue_loss_per_100,1.086383,-1.311004,3.752691,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,provocation,learned_provocation,scripted_provoke_shared_service,blue_loss_per_100,-3.704957,-6.260395,-0.755455,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,mixed,learned_mixed,scripted_genuine_alice,blue_loss_per_100,7.512309,5.487851,10.169896,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,mixed,learned_mixed,scripted_genuine_bob,blue_loss_per_100,7.667936,5.548724,10.329849,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,mixed,learned_mixed,scripted_genuine_shared_service,blue_loss_per_100,7.371199,5.13841,10.069549,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline
+staged,mixed,learned_mixed,scripted_mixed_classic,blue_loss_per_100,5.311963,2.885978,8.168238,5,100,2000,Positive diff => learned causes more blue-loss/100 than this scripted baseline

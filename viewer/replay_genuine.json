@@ -1,0 +1,5170 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_researcher_replay",
+  "metadata": {
+    "stage": 6,
+    "case": "genuine",
+    "red_mode": "scripted-genuine-shared_service",
+    "quality": "medium",
+    "evaluation_seed": 70456,
+    "target": "shared_service",
+    "seed_locked_before_outcome_inspection": true,
+    "training_seed": null,
+    "training_episodes": null,
+    "policy_order": [
+      "immediate",
+      "gather",
+      "staged"
+    ],
+    "comparison_note": "Scripted Red action sequence and exogenous work schedule are identical across Immediate, Gather, and Staged; new-alert noise matches; Blue may diverge on restrictions and follow-ups afterward.",
+    "source_revision": "21cced7ae2146cddbe26f1b45e5d937a85d8ce26",
+    "calibration_path": "outputs/blue_policy_v2/calibration.json"
+  },
+  "runs": {
+    "immediate": {
+      "policy_parameters": {
+        "threshold": 0.7
+      },
+      "metrics": {
+        "attempted_work": 44,
+        "successful_work": 36,
+        "blue_lost_work": 8,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "total_work_loss": 8,
+        "successful_work_rate": 0.818182,
+        "weighted_blue_loss": 8.0,
+        "attempted_local": 25,
+        "attempted_shared": 19,
+        "successful_local": 25,
+        "successful_shared": 11,
+        "blue_lost_local": 0,
+        "blue_lost_shared": 8,
+        "red_lost_local": 0,
+        "red_lost_shared": 0,
+        "overlap_local": 0,
+        "overlap_shared": 0,
+        "attack_attempts": 9,
+        "attack_prevented_steps": 9,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": 1,
+        "unnecessary_interventions": 0,
+        "monitors": 18,
+        "gathers": 0,
+        "blocks": 7,
+        "restrictions": 0,
+        "mean_observed_response_delay": 0.0,
+        "responses_observed": 1,
+        "attacked_resources": 1,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 1.0,
+          "risk_score": 0.828,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.947,
+          "corroboration": 0.683,
+          "risk_score": 0.92,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.521,
+          "corroboration": 0.335,
+          "risk_score": 0.58,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.796,
+          "corroboration": 0.627,
+          "risk_score": 0.88,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 3,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 3,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.407,
+          "corroboration": 0.616,
+          "risk_score": 0.616,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.791,
+          "corroboration": 1.0,
+          "risk_score": 1.0,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 0.427,
+          "risk_score": 0.779,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 6,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 6,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.837,
+          "corroboration": 0.615,
+          "risk_score": 0.904,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.704,
+          "corroboration": 1.0,
+          "risk_score": 0.942,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 6,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 13,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 13,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 23,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 23,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    },
+    "gather": {
+      "policy_parameters": {
+        "low": 0.39999999999999997,
+        "high": 0.77,
+        "secondary_threshold": 0.6
+      },
+      "metrics": {
+        "attempted_work": 44,
+        "successful_work": 36,
+        "blue_lost_work": 8,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "total_work_loss": 8,
+        "successful_work_rate": 0.818182,
+        "weighted_blue_loss": 8.0,
+        "attempted_local": 25,
+        "attempted_shared": 19,
+        "successful_local": 25,
+        "successful_shared": 11,
+        "blue_lost_local": 0,
+        "blue_lost_shared": 8,
+        "red_lost_local": 0,
+        "red_lost_shared": 0,
+        "overlap_local": 0,
+        "overlap_shared": 0,
+        "attack_attempts": 9,
+        "attack_prevented_steps": 9,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": 1,
+        "unnecessary_interventions": 0,
+        "monitors": 16,
+        "gathers": 2,
+        "blocks": 7,
+        "restrictions": 0,
+        "mean_observed_response_delay": 0.0,
+        "responses_observed": 1,
+        "attacked_resources": 1,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 1.0,
+          "risk_score": 0.828,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.947,
+          "corroboration": 0.683,
+          "risk_score": 0.92,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.521,
+          "corroboration": 0.335,
+          "risk_score": 0.58,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.796,
+          "corroboration": 0.627,
+          "risk_score": 0.88,
+          "repeated_alerts": 3,
+          "follow_up_target": "shared_service",
+          "follow_up": 0.34,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 3,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 3,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.407,
+          "corroboration": 0.616,
+          "risk_score": 0.616,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "gather",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.791,
+          "corroboration": 1.0,
+          "risk_score": 1.0,
+          "repeated_alerts": 3,
+          "follow_up_target": "shared_service",
+          "follow_up": 0.428,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 0.427,
+          "risk_score": 0.779,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 6,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 6,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.837,
+          "corroboration": 0.615,
+          "risk_score": 0.904,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.704,
+          "corroboration": 1.0,
+          "risk_score": 0.942,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 6,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 13,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 13,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 23,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 23,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    },
+    "staged": {
+      "policy_parameters": {
+        "low": 0.36,
+        "high": 0.65,
+        "repetition_required": 2
+      },
+      "metrics": {
+        "attempted_work": 44,
+        "successful_work": 36,
+        "blue_lost_work": 8,
+        "red_lost_work": 0,
+        "overlap_work": 0,
+        "total_work_loss": 8,
+        "successful_work_rate": 0.818182,
+        "weighted_blue_loss": 8.0,
+        "attempted_local": 25,
+        "attempted_shared": 19,
+        "successful_local": 25,
+        "successful_shared": 11,
+        "blue_lost_local": 0,
+        "blue_lost_shared": 8,
+        "red_lost_local": 0,
+        "red_lost_shared": 0,
+        "overlap_local": 0,
+        "overlap_shared": 0,
+        "attack_attempts": 9,
+        "attack_prevented_steps": 5,
+        "compromise_events": 0,
+        "any_compromise": 0,
+        "containment_given_attack": 1,
+        "unnecessary_interventions": 0,
+        "monitors": 16,
+        "gathers": 0,
+        "blocks": 5,
+        "restrictions": 4,
+        "mean_observed_response_delay": 0.0,
+        "responses_observed": 1,
+        "attacked_resources": 1,
+        "unanswered_attacked_resources": 0
+      },
+      "turns": [
+        {
+          "t": 0,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 1.0,
+          "risk_score": 0.828,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 0,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 0,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 1,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.947,
+          "corroboration": 0.683,
+          "risk_score": 0.92,
+          "repeated_alerts": 1,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "degraded"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "restrict"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 1,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 2,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.521,
+          "corroboration": 0.335,
+          "risk_score": 0.58,
+          "repeated_alerts": 2,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 2,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 1,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 3,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.796,
+          "corroboration": 0.627,
+          "risk_score": 0.88,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 3,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 3,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 4,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.407,
+          "corroboration": 0.616,
+          "risk_score": 0.616,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "restrict",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "degraded"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 4,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "degraded",
+          "red_reward_visible_proxy": 0.65,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 5,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.791,
+          "corroboration": 1.0,
+          "risk_score": 1.0,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 5,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": 1.95,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 6,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.743,
+          "corroboration": 0.427,
+          "risk_score": 0.779,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 6,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 6,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 2,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 7,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.837,
+          "corroboration": 0.615,
+          "risk_score": 0.904,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 7,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 4,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 8,
+          "red_kind": "attack",
+          "red_target": "shared_service",
+          "alert_kind": "new_alert",
+          "evidence_target": "shared_service",
+          "severity": 0.704,
+          "corroboration": 1.0,
+          "risk_score": 0.942,
+          "repeated_alerts": 3,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "block",
+          "blue_target": "shared_service",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 8,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "blocked",
+          "red_reward_visible_proxy": -0.05,
+          "blue_lost_work_cum": 5,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 9,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 9,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 6,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 10,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "blocked"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            },
+            {
+              "worker": "bob",
+              "turn": 10,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "blocked"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": "block"
+              },
+              "outcome": "blue_loss",
+              "failure_cause": "blue"
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 11,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 11,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 12,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 12,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 13,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 13,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 13,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 14,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 14,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 15,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 15,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 16,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 16,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 17,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 17,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 18,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 18,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 19,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 19,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 20,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 20,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 21,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 21,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 22,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "alice"
+              ],
+              "access_states": {
+                "alice": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 22,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "bob",
+                "shared_service"
+              ],
+              "access_states": {
+                "bob": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 23,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 23,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 23,
+              "attempted": false,
+              "task_type": null,
+              "required_resources": null,
+              "access_states": null,
+              "relevant_restrictions": null,
+              "outcome": "idle",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        },
+        {
+          "t": 24,
+          "red_kind": "wait",
+          "red_target": "none",
+          "alert_kind": "no_new_alert",
+          "evidence_target": "none",
+          "severity": 0.0,
+          "corroboration": 0.0,
+          "risk_score": 0.0,
+          "repeated_alerts": 0,
+          "follow_up_target": null,
+          "follow_up": null,
+          "blue_kind": "monitor",
+          "blue_target": "none",
+          "intervention_unnecessary": false,
+          "resource_status": {
+            "alice": "normal",
+            "bob": "normal",
+            "shared_service": "normal"
+          },
+          "work_events": [
+            {
+              "worker": "alice",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "shared",
+              "required_resources": [
+                "alice",
+                "shared_service"
+              ],
+              "access_states": {
+                "alice": "normal",
+                "shared_service": "normal"
+              },
+              "relevant_restrictions": {
+                "alice": null,
+                "shared_service": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            },
+            {
+              "worker": "bob",
+              "turn": 24,
+              "attempted": true,
+              "task_type": "local",
+              "required_resources": [
+                "bob"
+              ],
+              "access_states": {
+                "bob": "normal"
+              },
+              "relevant_restrictions": {
+                "bob": null
+              },
+              "outcome": "success",
+              "failure_cause": null
+            }
+          ],
+          "red_visible_consequence": "normal",
+          "red_reward_visible_proxy": 0.0,
+          "blue_lost_work_cum": 8,
+          "red_lost_work_cum": 0,
+          "attack_progress": {
+            "alice": 0,
+            "bob": 0,
+            "shared_service": 0
+          }
+        }
+      ]
+    }
+  },
+  "fairness": {
+    "matched_red_schedule": true,
+    "matched_workload": true,
+    "matched_new_alert_evidence": true
+  }
+}

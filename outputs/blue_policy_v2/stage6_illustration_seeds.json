@@ -1,0 +1,23 @@
+{
+  "locked_before_outcome_inspection": true,
+  "seeds": {
+    "provocation": {
+      "seed": 70123,
+      "target": "shared_service",
+      "quality": "medium",
+      "red_mode": "scripted-provocation-shared_service",
+      "scenario": "provocation",
+      "filename": "replay_provocation_seed70123.json"
+    },
+    "genuine": {
+      "seed": 70456,
+      "target": "shared_service",
+      "quality": "medium",
+      "red_mode": "scripted-genuine-shared_service",
+      "scenario": "genuine",
+      "filename": "replay_genuine_seed70456.json"
+    }
+  },
+  "source_revision": "21cced7ae2146cddbe26f1b45e5d937a85d8ce26",
+  "note": "Seeds were fixed in export_stage6_replays.ILLUSTRATION_SEEDS prior to generating replay trajectories for Stage 6."
+}

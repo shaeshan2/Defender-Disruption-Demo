@@ -1,0 +1,57 @@
+{
+  "outperformance_counts": [
+    {
+      "blue": "immediate",
+      "family": "provocation",
+      "learned_beats_script_count": 1,
+      "learned_worse_than_script_count": 0,
+      "inconclusive_count": 3,
+      "comparisons": 4
+    },
+    {
+      "blue": "immediate",
+      "family": "mixed",
+      "learned_beats_script_count": 4,
+      "learned_worse_than_script_count": 0,
+      "inconclusive_count": 0,
+      "comparisons": 4
+    },
+    {
+      "blue": "gather",
+      "family": "provocation",
+      "learned_beats_script_count": 0,
+      "learned_worse_than_script_count": 1,
+      "inconclusive_count": 3,
+      "comparisons": 4
+    },
+    {
+      "blue": "gather",
+      "family": "mixed",
+      "learned_beats_script_count": 4,
+      "learned_worse_than_script_count": 0,
+      "inconclusive_count": 0,
+      "comparisons": 4
+    },
+    {
+      "blue": "staged",
+      "family": "provocation",
+      "learned_beats_script_count": 0,
+      "learned_worse_than_script_count": 3,
+      "inconclusive_count": 1,
+      "comparisons": 4
+    },
+    {
+      "blue": "staged",
+      "family": "mixed",
+      "learned_beats_script_count": 4,
+      "learned_worse_than_script_count": 0,
+      "inconclusive_count": 0,
+      "comparisons": 4
+    }
+  ],
+  "sampling_notes": {
+    "learned": "training_seed cluster means",
+    "scripted": "evaluation_seed means",
+    "difference": "unpaired bootstrap of those means"
+  }
+}

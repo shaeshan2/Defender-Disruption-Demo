@@ -1,0 +1,15 @@
+{
+  "source_revision": "21cced7ae2146cddbe26f1b45e5d937a85d8ce26",
+  "artifacts": [
+    "section7_discussion_package.md",
+    "section7_blue_policy_comparison.csv",
+    "section7_evidence_quality.csv",
+    "section7_scripted_vs_learned.csv",
+    "section7_containment_vs_work_loss.svg",
+    "stage6_reproducibility.md",
+    "stage6_illustration_seeds.json",
+    "stage6_replay_manifest.json",
+    "replay_provocation_seed70123.json",
+    "replay_genuine_seed70456.json"
+  ]
+}

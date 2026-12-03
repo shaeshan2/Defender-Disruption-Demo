@@ -1,0 +1,10 @@
+case,blue,blue_loss_per_100,red_loss_per_100,overlap_loss_per_100,total_loss_per_100,successful_work_rate_pct,containment_per_100_attack_episodes,unnecessary_interventions,monitors,gathers,restrictions,blocks
+quiet_work,immediate,0.0,0.0,0.0,0.0,100.0,undefined,0,12500,0,0,0
+quiet_work,gather,0.0,0.0,0.0,0.0,100.0,undefined,0,12500,0,0,0
+quiet_work,staged,0.0,0.0,0.0,0.0,100.0,undefined,0,12500,0,0,0
+provocation,immediate,23.178,0.0,0.0,23.178,76.822,undefined,20937,91563,0,0,20937
+provocation,gather,19.746,0.0,0.0,19.746,80.254,undefined,17340,45138,50022,0,17340
+provocation,staged,31.563,0.0,0.0,31.563,68.437,undefined,67542,44958,0,50553,16989
+genuine,immediate,20.857,0.594,0.039,21.49,78.51,86.333,1932,84162,0,0,28338
+genuine,gather,21.329,0.396,0.063,21.788,78.212,87.6,2829,72513,13662,0,26325
+genuine,staged,18.468,0.485,0.224,19.178,80.822,84.067,3636,73062,0,16722,22716

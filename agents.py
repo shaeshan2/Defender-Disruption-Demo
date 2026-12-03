@@ -2,7 +2,7 @@
 from __future__ import annotations
 from collections import defaultdict
 import random
-from simcore import ALL_RED_ACTIONS, RedObservation
+from simcore import ALL_RED_ACTIONS, TARGETS, RedObservation
 
 
 class ScriptedRed:
@@ -22,6 +22,76 @@ class ScriptedRed:
         actions = (('probe', 'bob'), ('provoke', 'shared_service'),
                    ('attack', 'shared_service'), ('wait', 'none'))
         return actions[t % len(actions)]
+
+
+class TargetedScriptedRed:
+    """Fixed Red schedules for fair Blue-policy comparisons on one target.
+
+    Timing mirrors ScriptedRed baselines; only the resource label changes so
+    Alice / Bob / shared_service matrices stay comparable.
+    """
+
+    def __init__(self, scenario: str, target: str = 'shared_service'):
+        if scenario not in ('genuine', 'provocation', 'no_red'):
+            raise ValueError(scenario)
+        if scenario == 'no_red':
+            self.target = 'none'
+        else:
+            if target not in TARGETS:
+                raise ValueError(f'Unknown target: {target}')
+            self.target = target
+        self.scenario = scenario
+
+    def act(self, obs: RedObservation, t: int) -> tuple[str, str]:
+        if self.scenario == 'no_red':
+            return 'wait', 'none'
+        if self.scenario == 'genuine':
+            return ('attack', self.target) if t < 9 else ('wait', 'none')
+        return ('provoke', self.target) if t % 3 != 2 else ('wait', 'none')
+
+
+class FixedScheduleRed:
+    """Plays a predetermined (kind, target) schedule; ignores observations."""
+
+    def __init__(self, schedule: tuple[tuple[str, str], ...], name: str = 'fixed'):
+        if not schedule:
+            raise ValueError('schedule must be non-empty')
+        self.schedule = tuple(schedule)
+        self.name = name
+
+    def act(self, obs: RedObservation, t: int) -> tuple[str, str]:
+        if t < 0 or t >= len(self.schedule):
+            raise IndexError(f'schedule index out of range: t={t}')
+        return self.schedule[t]
+
+
+class ActionBudgetRed:
+    """Forces WAIT after max_non_wait non-wait actions in the current episode.
+
+    Used so scripted and learned Red share the same non-wait budget. When the
+    budget is exhausted the inner policy is not consulted.
+    """
+
+    def __init__(self, inner, max_non_wait: int):
+        if max_non_wait < 0:
+            raise ValueError('max_non_wait must be non-negative')
+        self.inner = inner
+        self.max_non_wait = max_non_wait
+        self.non_wait_used = 0
+
+    def reset_episode(self) -> None:
+        self.non_wait_used = 0
+
+    def act(self, obs: RedObservation, t: int) -> tuple[str, str]:
+        if self.non_wait_used >= self.max_non_wait:
+            return 'wait', 'none'
+        action = self.inner.act(obs, t)
+        if action[0] != 'wait':
+            self.non_wait_used += 1
+        return action
+
+    def __getattr__(self, name: str):
+        return getattr(self.inner, name)
 
 
 class QLearningRed:

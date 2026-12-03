@@ -15,6 +15,10 @@ def run_episode(blue_name: str, red_agent, seed: int, quality: str = 'medium',
     env = Environment(seed=seed, quality=quality, criticality=criticality,
                       horizon=horizon)
     blue = BLUE_POLICIES[blue_name](**(blue_kwargs or {}))
+    # Optional per-episode reset for wrappers such as ActionBudgetRed.
+    reset = getattr(red_agent, 'reset_episode', None)
+    if callable(reset):
+        reset()
     obs = env.initial_red_observation()
     for t in range(horizon):
         action = red_agent.act(obs, t)
@@ -37,7 +41,9 @@ def run_episode(blue_name: str, red_agent, seed: int, quality: str = 'medium',
                 reward = -0.05 if action[0] != 'wait' else 0.0
         else:
             reward = environment_reward
-        if isinstance(red_agent, QLearningRed) and red_agent.training:
+        # Support ActionBudgetRed wrappers: forward training updates to the
+        # inner QLearningRed without exposing Blue work-loss to Red.
+        if getattr(red_agent, 'training', False):
             red_agent.update(obs, action, reward, next_obs, done)
         obs = next_obs
         if done:

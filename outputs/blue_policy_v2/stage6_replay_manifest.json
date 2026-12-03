@@ -1,0 +1,36 @@
+{
+  "protocol": "stage6_replays",
+  "source_revision": "21cced7ae2146cddbe26f1b45e5d937a85d8ce26",
+  "replays": {
+    "provocation": {
+      "path": "outputs/blue_policy_v2/replay_provocation_seed70123.json",
+      "viewer_path": "viewer/replay.json",
+      "seed": 70123,
+      "reconciliation": [
+        "immediate: attempted=43, blue_loss=5, red_loss=0, overlap=0, success=38, blocks=4, restrictions=0",
+        "gather: attempted=43, blue_loss=5, red_loss=0, overlap=0, success=38, blocks=3, restrictions=0",
+        "staged: attempted=43, blue_loss=17, red_loss=0, overlap=0, success=26, blocks=4, restrictions=12"
+      ],
+      "fairness": {
+        "matched_red_schedule": true,
+        "matched_workload": true,
+        "matched_new_alert_evidence": true
+      }
+    },
+    "genuine": {
+      "path": "outputs/blue_policy_v2/replay_genuine_seed70456.json",
+      "viewer_path": "viewer/replay_genuine.json",
+      "seed": 70456,
+      "reconciliation": [
+        "immediate: attempted=44, blue_loss=8, red_loss=0, overlap=0, success=36, blocks=7, restrictions=0",
+        "gather: attempted=44, blue_loss=8, red_loss=0, overlap=0, success=36, blocks=7, restrictions=0",
+        "staged: attempted=44, blue_loss=8, red_loss=0, overlap=0, success=36, blocks=5, restrictions=4"
+      ],
+      "fairness": {
+        "matched_red_schedule": true,
+        "matched_workload": true,
+        "matched_new_alert_evidence": true
+      }
+    }
+  }
+}

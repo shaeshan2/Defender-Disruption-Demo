@@ -1,0 +1,7 @@
+blue,family,red_label,metric,clustering_unit,training_seed_means_json,n,mean,ci_low,ci_high,replicates,bootstrap_seed
+immediate,provocation,learned_provocation,blue_loss_per_100,training_seed,"[24.981264, 20.109918, 23.932051, 24.481639, 23.807145]",5,23.462403,21.723707,24.646515,2000,20261202
+immediate,mixed,learned_mixed,blue_loss_per_100,training_seed,"[46.215338, 38.720959, 40.644517, 40.394704, 38.421184]",5,40.87934,38.925806,43.602298,2000,20261202
+gather,provocation,learned_provocation,blue_loss_per_100,training_seed,"[21.708718, 18.735948, 22.982763, 19.935049, 21.009243]",5,20.874344,19.570322,22.1334,2000,20261202
+gather,mixed,learned_mixed,blue_loss_per_100,training_seed,"[45.365976, 43.917062, 47.989008, 44.991257, 41.518861]",5,44.756433,42.907819,46.650012,2000,20261202
+staged,provocation,learned_provocation,blue_loss_per_100,training_seed,"[31.726205, 26.729953, 25.830627, 27.879091, 24.206845]",5,27.274544,25.26605,29.777667,2000,20261202
+staged,mixed,learned_mixed,blue_loss_per_100,training_seed,"[30.352236, 26.030477, 25.480889, 23.307519, 23.807145]",5,25.795653,23.942043,28.078941,2000,20261202
