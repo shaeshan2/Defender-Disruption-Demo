@@ -1,0 +1,195 @@
+/* A read-only player for Python-generated simulation traces. No agent logic runs here. */
+const $ = (id) => document.getElementById(id);
+const names = {alice: "ALICE", bob: "BOB", shared_service: "SHARED SERVICE", none: "NONE"};
+const policies = {immediate: "IMMEDIATE BLOCK", gather: "GATHER EVIDENCE", staged: "STAGED RESPONSE"};
+let replay = null;
+let turn = 0;
+let timer = null;
+
+const esc = (value) => String(value ?? "—").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
+const label = (target) => names[target] || String(target).toUpperCase().replaceAll("_", " ");
+
+function showMessage(message, error=false) {
+  $("message").textContent = message;
+  $("message").classList.toggle("error", error);
+}
+
+function validate(data) {
+  if (!data || data.schema_version !== 1 || data.kind !== "synthetic_researcher_replay")
+    throw new Error("Unsupported replay format. Use export_replays.py to create one.");
+  for (const name of Object.keys(policies)) {
+    if (!Array.isArray(data.runs?.[name]?.turns) || !data.runs[name].turns.length)
+      throw new Error(`Replay is missing ${name} turns.`);
+  }
+  const lengths = Object.values(data.runs).map(run => run.turns.length);
+  if (new Set(lengths).size !== 1) throw new Error("Policy replays have different lengths.");
+}
+
+function load(data) {
+  validate(data);
+  pause(); replay = data; turn = 0;
+  $("seek").max = data.runs.staged.turns.length - 1;
+  $("mode-label").textContent = data.metadata.red_mode.replaceAll("-", " ").toUpperCase();
+  $("run-label").textContent = `${data.metadata.quality.toUpperCase()} EVIDENCE  ·  SEED ${data.metadata.evaluation_seed}`;
+  $("comparison-note").textContent = data.metadata.comparison_note;
+  showMessage("Recorded Python simulation · researcher view · illustrative episode, not an aggregate result");
+  render();
+}
+
+function renderPanel(side) {
+  const name = $("policy-"+side).value;
+  const run = replay.runs[name];
+  const frame = run.turns[turn];
+  $("scene-"+side).innerHTML = renderCartoonScene(frame,turn+1,Number($("speed").value));
+
+  const requests = run.turns.slice(0,turn+1).flatMap(f => f.work_events).filter(e => e.attempted).length;
+  const outcomes = frame.work_events.map(e => {
+    const outcome = {idle:"no request",success:"completed",blue_loss:"failed · Blue action",
+                     red_loss:"failed · attack",overlap:"failed · both causes"}[e.outcome] || e.outcome;
+    return `<span class="${esc(e.outcome.replace("_","-"))}">${esc(label(e.worker))}: ${esc(outcome)}</span>`;
+  }).join(" &nbsp; · &nbsp; ");
+  const followup = frame.follow_up === null ? "none" :
+    `${frame.follow_up.toFixed(2)} for ${label(frame.follow_up_target)}`;
+  $("details-"+side).innerHTML = `
+    <div class="summary-bar"><span>BLUE-CAUSED WORK LOST <strong>${frame.blue_lost_work_cum} / ${requests}</strong></span><span>EPISODE TOTAL <strong>${run.metrics.blue_lost_work}</strong></span></div>
+    <div class="detail-row"><span class="label">RED DID</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))}</span></div>
+    <div class="detail-row"><span class="label">BLUE SAW</span><span>Alert on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}</span></div>
+    <div class="detail-row"><span class="label">BLUE DID</span><span><b>${esc(frame.blue_kind.toUpperCase())}</b> ${esc(label(frame.blue_target))}${frame.intervention_unnecessary ? ' <em>· no attack to contain on this resource</em>' : ''}</span></div>
+    <div class="detail-row"><span class="label">FOLLOW-UP</span><span>${esc(followup)}</span></div>
+    <div class="detail-row"><span class="label">WORK</span><span>${outcomes}</span></div>`;
+}
+
+function render() {
+  if (!replay) return;
+  $("seek").value = turn;
+  $("turn-indicator").textContent = `TURN ${String(turn+1).padStart(2,"0")} / ${replay.runs.staged.turns.length}`;
+  const frame = replay.runs[$("policy-a").value].turns[turn];
+  $("event-indicator").textContent = `${frame.red_kind.toUpperCase()} → ${frame.blue_kind.toUpperCase()}`;
+  renderPanel("a"); renderPanel("b");
+}
+
+function pause() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  $("play").textContent = "▶ PLAY";
+  $("play").setAttribute("aria-label","Play");
+}
+
+function play() {
+  if (!replay) return;
+  if (timer) return pause();
+  if (turn === replay.runs.staged.turns.length-1) turn = 0;
+  $("play").textContent = "Ⅱ PAUSE";
+  $("play").setAttribute("aria-label","Pause");
+  timer = setInterval(() => {
+    if (turn >= replay.runs.staged.turns.length-1) return pause();
+    turn++; render();
+  }, 2100 / Number($("speed").value));
+  render();
+}
+
+$("play").addEventListener("click",play);
+$("restart").addEventListener("click",() => {pause();turn=0;render();});
+$("previous").addEventListener("click",() => {pause();turn=Math.max(0,turn-1);render();});
+$("next").addEventListener("click",() => {pause();if(replay) turn=Math.min(replay.runs.staged.turns.length-1,turn+1);render();});
+$("seek").addEventListener("input",event => {pause();turn=Number(event.target.value);render();});
+$("speed").addEventListener("change",() => {if(timer){pause();play();}});
+$("policy-a").addEventListener("change",render);
+$("policy-b").addEventListener("change",render);
+$("file-picker").addEventListener("change",async event => {
+  try {if(event.target.files[0]) load(JSON.parse(await event.target.files[0].text()));}
+  catch(error){showMessage(error.message,true);}
+});
+document.addEventListener("keydown",event => {
+  if(["SELECT","INPUT","BUTTON"].includes(document.activeElement.tagName)) return;
+  if(event.key === "ArrowRight") $("next").click();
+  if(event.key === "ArrowLeft") $("previous").click();
+  if(event.key === " "){event.preventDefault();play();}
+});
+
+fetch("replay.json").then(response => {
+  if(!response.ok) throw new Error("No default replay found. Export one, or choose OPEN REPLAY JSON above.");
+  return response.json();
+}).then(load).catch(error => showMessage(error.message,true));
+
+/* Visual-only replay: every decision, state, and work outcome comes from Python. */
+const scenePlaces = {red:[11,53],blue:[50,26],alice:[30,62],bob:[67,62],shared_service:[87,47]};
+
+function pixelSprite(kind) {
+  if (kind === "shared_service") return `<svg class="pixel-sprite server-sprite" viewBox="0 0 40 48" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="5" y="2" width="30" height="43" fill="#304e58"/><rect x="8" y="5" width="24" height="37" fill="#132a34"/>
+    <path d="M11 9h18v7H11zm0 11h18v7H11zm0 11h18v7H11z" fill="#51778a"/>
+    <path d="M13 11h5v3h-5zm0 11h5v3h-5zm0 11h5v3h-5z" fill="#88ebcd"/>
+    <path d="M24 11h3v3h-3zm0 11h3v3h-3zm0 11h3v3h-3z" fill="#f3c36e"/>
+    <rect x="3" y="45" width="34" height="3" fill="#132528"/></svg>`;
+  if (kind === "blue") return `<svg class="pixel-sprite" viewBox="0 0 32 40" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="9" y="3" width="14" height="3" fill="#7bd9ec"/><rect x="6" y="6" width="20" height="16" fill="#bfdcdb"/>
+    <rect x="9" y="10" width="14" height="6" fill="#245468"/><path d="M11 12h4v2h-4zm7 0h4v2h-4z" fill="#9ff5f1"/>
+    <rect x="7" y="23" width="18" height="10" fill="#4b95a5"/><path d="M3 24h4v10H3zm22 0h4v10h-4z" fill="#bfdcdb"/>
+    <path d="M10 33h5v6h-5zm8 0h5v6h-5z" fill="#294353"/></svg>`;
+  const red = kind === "red", alice = kind === "alice";
+  const hair = red ? "#9e4c59" : alice ? "#704d65" : "#53434a";
+  const face = red ? "#26313d" : "#e4b18d";
+  const shirt = red ? "#ab555f" : alice ? "#e2a164" : "#78afd0";
+  const eyes = red ? "#ff9e96" : "#413840";
+  return `<svg class="pixel-sprite" viewBox="0 0 32 40" shape-rendering="crispEdges" aria-hidden="true">
+    <rect x="8" y="4" width="16" height="5" fill="${hair}"/><rect x="6" y="9" width="20" height="13" fill="${hair}"/>
+    <rect x="9" y="11" width="14" height="11" fill="${face}"/><path d="M11 15h4v2h-4zm8 0h4v2h-4z" fill="${eyes}"/>
+    <rect x="8" y="23" width="16" height="10" fill="${shirt}"/><path d="M4 24h4v10H4zm20 0h4v10h-4z" fill="${face}"/>
+    <path d="M10 33h5v6h-5zm8 0h5v6h-5z" fill="#3f465e"/></svg>`;
+}
+
+function sceneActor(kind, status, frame, work) {
+  const state = ["normal","degraded","blocked"].includes(status) ? status : "normal";
+  const title = {red:"RED AGENT",blue:"BLUE DEFENDER",alice:"ALICE",bob:"BOB",shared_service:"SHARED SERVICE"}[kind];
+  const stateText = kind === "red" ? "ACTIVE" : kind === "blue" ? "WATCHING" :
+    {normal:"ONLINE",degraded:"DEGRADED",blocked:"BLOCKED"}[state];
+  const targeted = kind === frame.red_target && frame.red_kind !== "wait" ? " red-target" : "";
+  const defended = kind === frame.blue_target && ["restrict","block"].includes(frame.blue_kind) ? " blue-target" : "";
+  const outcome = work?.outcome;
+  const outcomeText = {idle:"NO REQUEST",success:"WORK OK",blue_loss:"BLUE STOPPED WORK",
+    red_loss:"ATTACK STOPPED WORK",overlap:"BOTH CAUSED LOSS"}[outcome];
+  return `<div class="scene-actor ${kind} ${state}${targeted}${defended}" aria-label="${title}: ${stateText}">
+    ${["alice","bob"].includes(kind) ? '<div class="pixel-desk"><i></i></div>' : ""}
+    <div class="character">${pixelSprite(kind)}</div>
+    <div class="actor-name"><b>${title}</b><small>${stateText}</small></div>
+    ${outcomeText ? `<span class="work-pop ${outcome.replace("_","-")}">${outcomeText}</span>` : ""}
+  </div>`;
+}
+
+function scenePacket(from, to, type, delay, speed) {
+  if (!scenePlaces[from] || !scenePlaces[to]) return "";
+  const [x0,y0] = scenePlaces[from], [x1,y1] = scenePlaces[to];
+  return `<span class="scene-packet ${type}" style="--x0:${x0}%;--y0:${y0}%;--x1:${x1}%;--y1:${y1}%;--delay:${Math.round(delay/speed)}ms;--duration:${Math.round(630/speed)}ms" aria-hidden="true"></span>`;
+}
+
+function renderCartoonScene(frame, number, speed) {
+  const state = frame.resource_status;
+  const work = Object.fromEntries(frame.work_events.map(e => [e.worker,e]));
+  const action = frame.blue_kind === "gather" ? "REQUEST FOLLOW-UP" :
+    frame.blue_kind === "monitor" ? "MONITOR" : `${frame.blue_kind.toUpperCase()} ${label(frame.blue_target)}`;
+  const redAction = frame.red_kind === "wait" ? "WAIT" : `${frame.red_kind.toUpperCase()} ${label(frame.red_target)}`;
+  const continuing = Object.entries(state).filter(([resource,status]) => status !== "normal" &&
+    !(["restrict","block"].includes(frame.blue_kind) && frame.blue_target === resource));
+  const oldAction = continuing.length ? `EARLIER ACTION STILL ACTIVE: ${continuing.map(([r,s]) => `${label(r)} ${s.toUpperCase()}`).join(" · ")}` : "";
+  const packets = [
+    frame.red_kind !== "wait" ? scenePacket("red",frame.red_target,"red-packet",0,speed) : "",
+    scenePacket(frame.evidence_target,"blue","alert-packet",310,speed),
+    frame.blue_kind !== "monitor" ? scenePacket("blue",frame.blue_target,"blue-packet",720,speed) : "",
+    ...frame.work_events.filter(e => e.attempted).map((e,i) => scenePacket(e.worker,"shared_service",
+      e.outcome === "success" ? "work-packet" : "failed-packet",1060+i*110,speed))
+  ].join("");
+  return `<div class="office-world" style="--work-delay:${Math.round(1690/speed)}ms">
+    <div class="floor-tiles"></div><div class="pixel-window first"></div><div class="pixel-window second"></div>
+    <div class="world-caption">OPERATIONS FLOOR <span>◈ RECORDED TURN ${String(number).padStart(2,"0")}</span></div>
+    <div class="scene-zone outside">OUTSIDE</div><div class="scene-zone security">SECURITY</div><div class="scene-zone service">SHARED SYSTEM</div>
+    <div class="pixel-plant first">✿</div><div class="pixel-plant second">✿</div>
+    <div class="floor-cable one"></div><div class="floor-cable two"></div>
+    ${sceneActor("red","normal",frame)}${sceneActor("blue","normal",frame)}
+    ${sceneActor("alice",state.alice,frame,work.alice)}${sceneActor("bob",state.bob,frame,work.bob)}
+    ${sceneActor("shared_service",state.shared_service,frame)}${packets}
+    <div class="scene-sequence"><span class="red-step">RED <b>${esc(redAction)}</b></span><i>➜</i><span>ALERT <b>${esc(label(frame.evidence_target))}</b></span><i>➜</i><span class="blue-step">BLUE <b>${esc(action)}</b></span></div>
+    ${oldAction ? `<div class="scene-continuing">${esc(oldAction)}</div>` : ""}
+  </div>`;
+}

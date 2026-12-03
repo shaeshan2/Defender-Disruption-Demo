@@ -7,13 +7,21 @@ from experiment import run_episode, train_red
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--blue', choices=('immediate', 'gather', 'staged'), default='staged')
-    parser.add_argument('--red', choices=('scripted', 'learned'), default='scripted')
+    parser.add_argument('--red', choices=('scripted', 'scripted-provocation',
+                                          'learned', 'learned-provocation'),
+                        default='scripted')
     parser.add_argument('--quality', choices=('low', 'medium', 'high'), default='medium')
     parser.add_argument('--train-episodes', type=int, default=250)
     parser.add_argument('--seed', type=int, default=1234)
     args = parser.parse_args()
-    red = (train_red(args.blue, 5, episodes=args.train_episodes, quality=args.quality)
-           if args.red == 'learned' else ScriptedRed('mixed'))
+    if args.red.startswith('learned'):
+        red = train_red(args.blue, 5, episodes=args.train_episodes,
+                        quality=args.quality,
+                        action_mode=('provocation_only' if args.red == 'learned-provocation'
+                                     else 'mixed'))
+    else:
+        red = ScriptedRed('provocation' if args.red == 'scripted-provocation'
+                          else 'mixed')
     summary, trace = run_episode(args.blue, red, args.seed, args.quality)
     print(f'\nDEMONSTRATION ONLY — Blue={args.blue}, Red={args.red}, evidence={args.quality}')
     print('t   red activity       evidence(sev,cor)     Blue response       visible to Red')
@@ -26,7 +34,7 @@ def main():
     print('\nSimulation-only episode summary (NOT study results):')
     for k, v in summary.items():
         print(f'  {k}: {v}')
-    if args.red == 'learned':
+    if args.red.startswith('learned'):
         print('Q-table:', red.qtable_stats())
 
 

@@ -1,0 +1,10 @@
+quality,blue,criticality,no_red_blue_loss_pct,scripted_blue_loss_pct,learned_blue_loss_pct,learned_minus_scripted_pp,genuine_containment_pct,learned_training_seeds,evaluation_episodes_per_seed,genuine_attack_episodes,calibration_gap_pp
+low,gather,ordinary,8.14,51.91,27.23,-24.68,100,1,10,10,
+low,immediate,ordinary,11.45,59.54,37.15,-22.39,90.0,1,10,10,
+low,staged,ordinary,10.94,50.13,28.75,-21.37,80.0,1,10,10,
+medium,gather,ordinary,0.51,35.11,11.2,-23.92,100,1,10,10,5.0
+medium,immediate,ordinary,1.53,50.64,21.37,-29.26,100,1,10,10,0.0
+medium,staged,ordinary,4.58,42.75,28.75,-13.99,80.0,1,10,10,5.0
+high,gather,ordinary,0.0,6.11,0.0,-6.11,100,1,10,10,
+high,immediate,ordinary,0.0,36.9,16.79,-20.1,100,1,10,10,
+high,staged,ordinary,0.0,37.66,22.14,-15.52,70.0,1,10,10,

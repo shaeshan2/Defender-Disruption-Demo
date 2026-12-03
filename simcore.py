@@ -222,7 +222,9 @@ class Environment:
         blue_decision: BlueDecision = blue_policy.decide(evidence)
         if not isinstance(blue_decision, BlueDecision):
             raise TypeError('Blue must return BlueDecision')
+        unnecessary_before = self.metrics.unnecessary_interventions
         self._apply_blue(blue_decision, observed_activity, actual_target, evidence)
+        intervention_unnecessary = self.metrics.unnecessary_interventions > unnecessary_before
 
         # Draw a candidate attack-success shock every turn, regardless of
         # actions, to preserve exogenous randomness across matched scenarios.
@@ -248,8 +250,10 @@ class Environment:
 
         # Each green worker may submit one request to the same shared service.
         # A failure can have an attack cause, a defensive cause, or both.
+        work_events = []
         for worker in ('alice', 'bob'):
             if self.work_rng.random() >= 0.8:
+                work_events.append({'worker': worker, 'attempted': False, 'outcome': 'idle'})
                 continue
             self.metrics.requested_work += 1
             wt = (3.0 if self.criticality == 'critical' and worker == 'bob' else 1.0)
@@ -266,14 +270,19 @@ class Environment:
             if direct_failure and blue_failure:
                 self.metrics.overlapping_failures += 1
                 self.metrics.weighted_overlap += wt
+                outcome = 'overlap'
             elif direct_failure:
                 self.metrics.red_lost_work += 1
                 self.metrics.weighted_red_loss += wt
+                outcome = 'red_loss'
             elif blue_failure:
                 self.metrics.blue_lost_work += 1
                 self.metrics.weighted_blue_loss += wt
+                outcome = 'blue_loss'
             else:
                 self.metrics.successful_work += 1
+                outcome = 'success'
+            work_events.append({'worker': worker, 'attempted': True, 'outcome': outcome})
 
         # The reward channel does not expose legitimate-work outcomes.
         # It is a proxy computed from observations Red has actually received.
@@ -304,8 +313,14 @@ class Environment:
             'evidence_target': evidence.target,
             'severity': round(evidence.severity, 3),
             'corroboration': round(evidence.corroboration, 3),
+            'risk_score': round(evidence.risk_score, 3),
+            'repeated_alerts': evidence.repeated_alerts,
+            'follow_up_target': evidence.follow_up_target,
             'follow_up': None if evidence.follow_up_score is None else round(evidence.follow_up_score, 3),
             'blue_kind': blue_decision.kind, 'blue_target': blue_decision.target,
+            'intervention_unnecessary': intervention_unnecessary,
+            'resource_status': {resource: self._visibility(resource) for resource in TARGETS},
+            'work_events': work_events,
             'red_visible_consequence': after_status,
             'red_reward_visible_proxy': round(reward, 3),
             'blue_lost_work_cum': self.metrics.blue_lost_work,

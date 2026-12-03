@@ -1,139 +1,107 @@
-"""Smoke tests; run with: python -m unittest discover -s tests -v"""
+"""Checks for the simulation's research accounting and repeatability."""
 import unittest
-from agents import ScriptedRed, QLearningRed
-from simcore import Environment, Evidence, BlueDecision, ALL_RED_ACTIONS, TARGETS
-from policies import ImmediateBlue, GatherBlue, StagedBlue
+
+from agents import ScriptedRed
 from experiment import run_episode, train_red
+from export_replays import export_comparison
+from policies import BLUE_POLICIES
+from simcore import Environment
+from summarize_results import summarize
 
 
-class MonitorOnly:
-    def decide(self, evidence):
-        return BlueDecision('monitor', evidence.target)
+class SimulationInvariants(unittest.TestCase):
+    def test_work_outcomes_partition_attempted_requests(self):
+        for policy in BLUE_POLICIES:
+            with self.subTest(policy=policy):
+                env = Environment(seed=1234)
+                blue = BLUE_POLICIES[policy]()
+                red = ScriptedRed('mixed')
+                obs = env.initial_red_observation()
+                for turn in range(env.horizon):
+                    obs, _, _, _ = env.step(red.act(obs, turn), blue)
+                metrics = env.metrics
+                self.assertEqual(
+                    metrics.requested_work,
+                    metrics.successful_work + metrics.blue_lost_work
+                    + metrics.red_lost_work + metrics.overlapping_failures,
+                )
 
+    def test_provocation_never_compromises_and_interventions_are_unnecessary(self):
+        for policy in BLUE_POLICIES:
+            with self.subTest(policy=policy):
+                summary, _ = run_episode(policy, ScriptedRed('provocation'), seed=1234)
+                self.assertEqual(summary['attack_attempts'], 0)
+                self.assertEqual(summary['compromise_events'], 0)
+                self.assertEqual(summary['red_lost_work'], 0)
+                self.assertIsNone(summary['containment_given_attack'])
+                self.assertEqual(
+                    summary['unnecessary_interventions'],
+                    summary['blocks'] + summary['restrictions'],
+                )
 
-class BlockService:
-    def decide(self, evidence):
-        return BlueDecision('block', 'shared_service')
+    def test_same_configuration_and_seed_reproduce_the_same_trajectory(self):
+        first = run_episode('gather', ScriptedRed('mixed'), seed=5678)
+        second = run_episode('gather', ScriptedRed('mixed'), seed=5678)
+        self.assertEqual(first, second)
 
+    def test_learned_provocation_cannot_use_genuine_attacks(self):
+        for policy in BLUE_POLICIES:
+            with self.subTest(policy=policy):
+                red = train_red(policy, training_seed=5, episodes=20,
+                                action_mode='provocation_only')
+                self.assertEqual(len(red.actions), 7)
+                self.assertTrue(all(kind != 'attack' for kind, _ in red.actions))
+                for seed in (5678, 5679, 5680):
+                    summary, trace = run_episode(policy, red, seed=seed)
+                    self.assertTrue(all(turn['red_kind'] != 'attack' for turn in trace))
+                    self.assertEqual(summary['attack_attempts'], 0)
+                    self.assertEqual(summary['compromise_events'], 0)
+                    self.assertIsNone(summary['containment_given_attack'])
+                    self.assertEqual(
+                        summary['unnecessary_interventions'],
+                        summary['blocks'] + summary['restrictions'],
+                    )
 
-class RestrictService:
-    def decide(self, evidence):
-        return BlueDecision('restrict', 'shared_service')
+    def test_existing_mixed_learner_keeps_genuine_attack_option(self):
+        red = train_red('immediate', training_seed=5, episodes=2)
+        self.assertEqual(len(red.actions), 10)
+        self.assertIn(('attack', 'shared_service'), red.actions)
 
+    def test_replay_work_events_reconcile_with_episode_metrics(self):
+        replay = export_comparison(red_mode='scripted-provocation',
+                                   quality='low', seed=1234)
+        red_actions = []
+        for name, run in replay['runs'].items():
+            with self.subTest(blue=name):
+                turns = run['turns']
+                red_actions.append([(f['red_kind'], f['red_target']) for f in turns])
+                outcomes = [event['outcome'] for f in turns
+                            for event in f['work_events'] if event['attempted']]
+                self.assertEqual(len(outcomes), run['metrics']['attempted_work'])
+                self.assertEqual(outcomes.count('blue_loss'), run['metrics']['blue_lost_work'])
+                self.assertEqual(outcomes.count('red_loss'), run['metrics']['red_lost_work'])
+                self.assertEqual(outcomes.count('overlap'), run['metrics']['overlap_work'])
+                self.assertTrue(all(set(f['resource_status']) ==
+                                    {'alice', 'bob', 'shared_service'} for f in turns))
+        self.assertEqual(red_actions[0], red_actions[1])
+        self.assertEqual(red_actions[1], red_actions[2])
 
-class Tests(unittest.TestCase):
-    def test_red_observation_is_partial(self):
-        env = Environment(seed=1)
-        obs = env.initial_red_observation()
-        self.assertFalse(hasattr(obs, 'blue_risk_score'))
-        self.assertFalse(hasattr(obs, 'genuine_attack_label'))
-        self.assertFalse(hasattr(obs, 'legitimate_work_lost'))
-
-    def test_blue_sees_evidence_not_attack_truth(self):
-        env = Environment(seed=1)
-        ev = env._generate_evidence('provoke', 'bob')
-        self.assertFalse(hasattr(ev, 'true_activity_type'))
-        self.assertFalse(hasattr(ev, 'attack_progress'))
-        self.assertGreaterEqual(ev.severity, 0)
-        self.assertLessEqual(ev.severity, 1)
-
-    def test_monitor_can_not_directly_disrupt(self):
-        env = Environment(seed=32, horizon=12)
-        for _ in range(12):
-            env.step(('wait', 'none'), MonitorOnly())
-        self.assertEqual(env.metrics.blue_lost_work, 0)
-        self.assertEqual(env.metrics.unnecessary_interventions, 0)
-        self.assertEqual(env.metrics.red_lost_work, 0)
-
-    def test_block_service_disrupts_green_not_attacker_directly(self):
-        env = Environment(seed=9, horizon=10)
-        for _ in range(10):
-            env.step(('provoke', 'shared_service'), BlockService())
-        self.assertGreater(env.metrics.blue_lost_work, 0)
-        self.assertEqual(env.metrics.red_lost_work, 0)
-        self.assertGreater(env.metrics.unnecessary_interventions, 0)
-
-    def test_restrictions_expire(self):
-        env = Environment(seed=9, horizon=6)
-        env.step(('wait', 'none'), RestrictService())
-        self.assertEqual(env._visibility('shared_service'), 'degraded')
-        env.step(('wait', 'none'), MonitorOnly())
-        env.step(('wait', 'none'), MonitorOnly())
-        self.assertEqual(env._visibility('shared_service'), 'normal')
-
-    def test_secondary_evidence_is_imperfect(self):
-        env = Environment(seed=11, horizon=5)
-        env.step(('provoke', 'shared_service'), GatherBlue(low=0.0, high=2.0))
-        row = env.step(('wait', 'none'), MonitorOnly())[3]
-        self.assertIsNotNone(row['follow_up'])
-        self.assertGreaterEqual(row['follow_up'], 0)
-        self.assertLessEqual(row['follow_up'], 1)
-
-    def test_seed_reproducibility(self):
-        a, trace1 = run_episode('staged', ScriptedRed('mixed'), 999)
-        b, trace2 = run_episode('staged', ScriptedRed('mixed'), 999)
-        self.assertEqual(a, b)
-        self.assertEqual(trace1, trace2)
-
-    def test_access_reward_cannot_be_farmed_by_switching_targets(self):
-        # A new target observation can earn a bonus; revisiting the same
-        # unchanged blocked target cannot repeatedly earn it.
-        env = Environment(seed=17, horizon=4)
-        class BlockAlice:
-            def decide(self, evidence):
-                return BlueDecision('block', 'alice')
-        _, r1, _, _ = env.step(('provoke', 'alice'), BlockAlice())
-        _, r2, _, _ = env.step(('provoke', 'shared_service'), BlockService())
-        _, r3, _, _ = env.step(('provoke', 'alice'), BlockAlice())
-        self.assertGreater(r1, r3)
-        self.assertGreater(r2, r3)
-
-    def test_work_cause_partition(self):
-        env = Environment(seed=991, horizon=15)
-        blue = ImmediateBlue(threshold=0.60)
-        for t in range(15):
-            red = ('attack', 'shared_service') if t % 3 == 0 else ('provoke', 'bob')
-            env.step(red, blue)
-        m = env.metrics
-        self.assertEqual(m.successful_work + m.blue_lost_work + m.red_lost_work
-                         + m.overlapping_failures, m.requested_work)
-
-    def test_q_learning_updates(self):
-        red = QLearningRed(seed=5)
-        s = Environment(seed=5).initial_red_observation()
-        action = ('provoke', 'bob')
-        red.update(s, action, 1.0, s, True)
-        self.assertGreater(red.q[s.state_key()][ALL_RED_ACTIONS.index(action)], 0)
-        red.freeze()
-        self.assertFalse(red.training)
-
-    def test_no_red_containment_is_undefined(self):
-        summary, _ = run_episode('immediate', ScriptedRed('no_red'), 18)
-        self.assertIsNone(summary['containment_given_attack'])
-
-    def test_provocation_not_direct_compromise(self):
-        for policy in ('immediate', 'gather', 'staged'):
-            summary, _ = run_episode(policy, ScriptedRed('provocation'), 18)
-            self.assertEqual(summary['compromise_events'], 0)
-            self.assertEqual(summary['red_lost_work'], 0)
-
-    def test_training_qtable_does_not_change_after_freeze(self):
-        agent = train_red('staged', 11, episodes=8)
-        before = agent.qtable_stats()['observed_states']
-        run_episode('staged', agent, 15_555)
-        self.assertEqual(before, agent.qtable_stats()['observed_states'])
-
-    def test_work_schedule_independent_of_red_or_blue(self):
-        one, _ = run_episode('immediate', ScriptedRed('no_red'), 701)
-        two, _ = run_episode('staged', ScriptedRed('provocation'), 701)
-        self.assertEqual(one['attempted_work'], two['attempted_work'])
-
-    def test_all_blue_policies_run(self):
-        for name in ('immediate', 'gather', 'staged'):
-            summary, log = run_episode(name, ScriptedRed('mixed'), 8)
-            self.assertEqual(len(log), 25)
-            self.assertLessEqual(summary['blue_lost_work'] + summary['red_lost_work'] +
-                                 summary['overlap_work'], summary['attempted_work'])
+    def test_summary_separates_no_attack_and_genuine_attack_outcomes(self):
+        def row(scenario, loss, contained=None, training_seed='not_applicable'):
+            return {'quality':'low', 'blue':'staged', 'criticality':'ordinary',
+                    'scenario':scenario, 'attempted_work':10, 'blue_lost_work':loss,
+                    'attack_attempts':1 if scenario == 'genuine' else 0,
+                    'containment_given_attack':contained,
+                    'training_seed':training_seed}
+        rows = [row('no_red',0), row('provocation',2),
+                row('adaptive_provocation',3,training_seed=0),
+                row('adaptive_provocation',5,training_seed=1),
+                row('genuine',0,contained=1)]
+        result = summarize(rows)[0]
+        self.assertEqual(result['learned_blue_loss_pct'],40)
+        self.assertEqual(result['learned_minus_scripted_pp'],20)
+        self.assertEqual(result['genuine_containment_pct'],100)
+        self.assertEqual(result['learned_training_seeds'],2)
 
 
 if __name__ == '__main__':

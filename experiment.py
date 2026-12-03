@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 import statistics
-from simcore import Environment
+from simcore import ALL_RED_ACTIONS, Environment
 from agents import QLearningRed, ScriptedRed
 from policies import BLUE_POLICIES
 
@@ -47,8 +47,16 @@ def run_episode(blue_name: str, red_agent, seed: int, quality: str = 'medium',
 
 def train_red(blue_name: str, training_seed: int, episodes: int = 600,
               quality: str = 'medium', reward_mode: str = 'disruption',
-              blue_kwargs: dict | None = None) -> QLearningRed:
-    agent = QLearningRed(seed=training_seed)
+              blue_kwargs: dict | None = None,
+              action_mode: str = 'mixed') -> QLearningRed:
+    if action_mode not in ('mixed', 'provocation_only'):
+        raise ValueError(f'Unknown Red action mode: {action_mode}')
+    if action_mode == 'provocation_only' and reward_mode != 'disruption':
+        raise ValueError('Provocation-only Red requires the disruption reward')
+    allowed_actions = (None if action_mode == 'mixed' else
+                       tuple(action for action in ALL_RED_ACTIONS
+                             if action[0] != 'attack'))
+    agent = QLearningRed(seed=training_seed, allowed_actions=allowed_actions)
     for j in range(episodes):
         # Separate train/evaluation seed domains.
         train_episode_seed = 10_000_000 + training_seed * 100_000 + j

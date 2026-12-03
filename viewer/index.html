@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defensive Disruption · Episode Replay</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">◈</span><span>DEFENSE / DISRUPTION<br><small>EPISODE REPLAY</small></span></div>
+      <div class="top-actions"><span class="tag">SYNTHETIC SIMULATION</span><label class="upload">OPEN REPLAY JSON<input id="file-picker" type="file" accept=".json,application/json"></label></div>
+    </header>
+
+    <section class="intro">
+      <div><p class="eyebrow">AUTONOMOUS CYBER DEFENSE · RESEARCHER VIEW</p><h1>Watch a defensive decision unfold.</h1><p class="lead">Follow Red’s signal through the operations floor, watch Blue respond, and see whether Alice and Bob can finish their work.</p></div>
+      <div class="run-meta"><span id="mode-label">LOADING REPLAY</span><strong id="run-label">—</strong><span id="comparison-note">Recorded outcomes from the Python simulation</span></div>
+    </section>
+
+    <section class="control-panel" aria-label="Replay controls">
+      <div class="transport">
+        <button id="restart" title="Restart" aria-label="Restart">↺</button>
+        <button id="previous" title="Previous turn" aria-label="Previous turn">‹</button>
+        <button id="play" class="primary" aria-label="Play">▶ PLAY</button>
+        <button id="next" title="Next turn" aria-label="Next turn">›</button>
+        <label class="speed-label">SPEED <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      </div>
+      <div class="scrubber"><span id="turn-indicator">TURN — / —</span><input id="seek" type="range" min="0" max="24" value="0" aria-label="Seek turn"><span id="event-indicator">—</span></div>
+    </section>
+
+    <p id="message" class="message" role="status">Loading the default replay…</p>
+    <div class="comparison">
+      <section class="policy-card" aria-label="Left Blue policy">
+        <div class="card-title"><span class="eyebrow">A / BLUE POLICY</span><select id="policy-a" aria-label="Left policy"><option value="staged">Staged response</option><option value="gather">Gather evidence</option><option value="immediate">Immediate block</option></select></div>
+        <div id="scene-a" class="scene"></div>
+        <div id="details-a" class="details"></div>
+      </section>
+      <section class="policy-card" aria-label="Right Blue policy">
+        <div class="card-title"><span class="eyebrow">B / BLUE POLICY</span><select id="policy-b" aria-label="Right policy"><option value="gather">Gather evidence</option><option value="staged">Staged response</option><option value="immediate">Immediate block</option></select></div>
+        <div id="scene-b" class="scene"></div>
+        <div id="details-b" class="details"></div>
+      </section>
+    </div>
+    <footer><div><span class="legend-dot normal"></span>NORMAL <span class="legend-dot degraded"></span>DEGRADED <span class="legend-dot blocked"></span>BLOCKED</div><span>Ground truth and work outcomes are shown to the researcher, not to Red or Blue.</span></footer>
+  </main>
+</body>
+</html>
