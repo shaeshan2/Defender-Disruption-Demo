@@ -1,0 +1,64 @@
+{
+  "protocol": "blue_policy_v2",
+  "frozen": true,
+  "calibration_objective": {
+    "primary": "Approximate genuine-attack containment on development seeds near target_containment=0.85 using TargetedScriptedRed genuine\u2192shared_service at quality=medium.",
+    "secondary": "Among near-matched containment candidates, prefer lower weighted_blue_loss on quiet-work (no_red) development episodes.",
+    "cross_quality_rule": "Selected thresholds are frozen and reused for low/medium/high evaluation; they are not re-tuned per evidence quality.",
+    "note": "Grid is pedagogical/synthetic. Remaining containment gaps are recorded; policies are not guaranteed to be perfectly matched."
+  },
+  "calibration_quality": "medium",
+  "target_containment": 0.85,
+  "development_seed_start": 30000,
+  "development_episodes": 8,
+  "development_seeds": [
+    30000,
+    30001,
+    30002,
+    30003,
+    30004,
+    30005,
+    30006,
+    30007
+  ],
+  "evaluation_seed_start": 70000,
+  "red_training_seed_floor": 10000000,
+  "cases_used_for_selection": [
+    "genuine",
+    "quiet_work"
+  ],
+  "source_revision": "f9ed7e42e32a5b76e34a95deb9858664ea428fcf",
+  "policies": {
+    "immediate": {
+      "parameters": {
+        "threshold": 0.64
+      },
+      "development_containment": 0.875,
+      "development_benign_loss": 0.0,
+      "distance_from_target": 0.025,
+      "containment_gap": 0.025
+    },
+    "gather": {
+      "parameters": {
+        "low": 0.28,
+        "high": 0.65,
+        "secondary_threshold": 0.48000000000000004
+      },
+      "development_containment": 0.875,
+      "development_benign_loss": 0.0,
+      "distance_from_target": 0.025,
+      "containment_gap": 0.025
+    },
+    "staged": {
+      "parameters": {
+        "low": 0.24000000000000002,
+        "high": 0.53,
+        "repetition_required": 2
+      },
+      "development_containment": 0.875,
+      "development_benign_loss": 0.0,
+      "distance_from_target": 0.025,
+      "containment_gap": 0.025
+    }
+  }
+}

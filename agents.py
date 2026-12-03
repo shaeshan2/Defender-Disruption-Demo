@@ -2,7 +2,7 @@
 from __future__ import annotations
 from collections import defaultdict
 import random
-from simcore import ALL_RED_ACTIONS, RedObservation
+from simcore import ALL_RED_ACTIONS, TARGETS, RedObservation
 
 
 class ScriptedRed:
@@ -22,6 +22,32 @@ class ScriptedRed:
         actions = (('probe', 'bob'), ('provoke', 'shared_service'),
                    ('attack', 'shared_service'), ('wait', 'none'))
         return actions[t % len(actions)]
+
+
+class TargetedScriptedRed:
+    """Fixed Red schedules for fair Blue-policy comparisons on one target.
+
+    Timing mirrors ScriptedRed baselines; only the resource label changes so
+    Alice / Bob / shared_service matrices stay comparable.
+    """
+
+    def __init__(self, scenario: str, target: str = 'shared_service'):
+        if scenario not in ('genuine', 'provocation', 'no_red'):
+            raise ValueError(scenario)
+        if scenario == 'no_red':
+            self.target = 'none'
+        else:
+            if target not in TARGETS:
+                raise ValueError(f'Unknown target: {target}')
+            self.target = target
+        self.scenario = scenario
+
+    def act(self, obs: RedObservation, t: int) -> tuple[str, str]:
+        if self.scenario == 'no_red':
+            return 'wait', 'none'
+        if self.scenario == 'genuine':
+            return ('attack', self.target) if t < 9 else ('wait', 'none')
+        return ('provoke', self.target) if t % 3 != 2 else ('wait', 'none')
 
 
 class QLearningRed:

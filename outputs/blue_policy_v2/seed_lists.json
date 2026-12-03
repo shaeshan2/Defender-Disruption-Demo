@@ -1,0 +1,19 @@
+{
+  "development_seeds": [
+    30000,
+    30001,
+    30002,
+    30003,
+    30004,
+    30005,
+    30006,
+    30007
+  ],
+  "evaluation_seeds": [
+    70000,
+    70001
+  ],
+  "evaluation_seed_start": 70000,
+  "source_revision": "f9ed7e42e32a5b76e34a95deb9858664ea428fcf",
+  "mode": "smoke"
+}

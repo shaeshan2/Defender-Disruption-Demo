@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "case": "quiet_work",
+      "target": null,
+      "quality": "medium",
+      "seed": 70000,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    },
+    {
+      "case": "quiet_work",
+      "target": null,
+      "quality": "medium",
+      "seed": 70001,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    },
+    {
+      "case": "provocation",
+      "target": "shared_service",
+      "quality": "medium",
+      "seed": 70000,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    },
+    {
+      "case": "provocation",
+      "target": "shared_service",
+      "quality": "medium",
+      "seed": 70001,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    },
+    {
+      "case": "genuine",
+      "target": "shared_service",
+      "quality": "medium",
+      "seed": 70000,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    },
+    {
+      "case": "genuine",
+      "target": "shared_service",
+      "quality": "medium",
+      "seed": 70001,
+      "matched_red": true,
+      "matched_workload": true,
+      "matched_new_alert_evidence": true
+    }
+  ],
+  "all_matched": true
+}

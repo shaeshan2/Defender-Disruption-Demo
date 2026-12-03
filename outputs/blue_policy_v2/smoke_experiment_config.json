@@ -1,0 +1,53 @@
+{
+  "protocol": "blue_policy_v2",
+  "mode": "smoke",
+  "calibration_path": "outputs/blue_policy_v2/calibration.json",
+  "calibration_source_revision": "f9ed7e42e32a5b76e34a95deb9858664ea428fcf",
+  "run_source_revision": "f9ed7e42e32a5b76e34a95deb9858664ea428fcf",
+  "evaluation_seed_start": 70000,
+  "evaluation_episodes": 2,
+  "evaluation_seeds": [
+    70000,
+    70001
+  ],
+  "development_seeds_used_in_calibration": [
+    30000,
+    30001,
+    30002,
+    30003,
+    30004,
+    30005,
+    30006,
+    30007
+  ],
+  "cases": [
+    "quiet_work",
+    "provocation",
+    "genuine"
+  ],
+  "alert_cases": [
+    "provocation",
+    "genuine"
+  ],
+  "quiet_case": "quiet_work",
+  "targets": [
+    "shared_service"
+  ],
+  "qualities": [
+    "medium"
+  ],
+  "blue_policies": [
+    "immediate",
+    "gather",
+    "staged"
+  ],
+  "thresholds_frozen_across_qualities": true,
+  "fairness_rules": [
+    "Identical TargetedScriptedRed schedule per case/target/seed",
+    "Identical exogenous work attempts and task types",
+    "Identical new-alert severity/corroboration/attribution noise",
+    "Blue may diverge on restrictions and follow-up evidence afterward"
+  ],
+  "rows": 18,
+  "output_csv": "outputs/blue_policy_v2/smoke_evaluation_episodes.csv"
+}
