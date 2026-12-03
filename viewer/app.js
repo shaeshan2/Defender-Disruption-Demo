@@ -45,26 +45,40 @@ function renderPanel(side) {
 
   const requests = run.turns.slice(0,turn+1).flatMap(f => f.work_events).filter(e => e.attempted).length;
   const outcomes = frame.work_events.map(e => {
-    const outcome = {idle:"no request",success:"completed",blue_loss:"failed · Blue action",
-                     red_loss:"failed · attack",overlap:"failed · both causes"}[e.outcome] || e.outcome;
-    const task = e.attempted && e.task_type ? ` ${e.task_type}` : "";
-    return `<span class="${esc(e.outcome.replace("_","-"))}">${esc(label(e.worker))}${esc(task)}: ${esc(outcome)}</span>`;
-  }).join(" &nbsp; · &nbsp; ");
-  const followup = frame.follow_up === null ? "none" :
+    if (!e.attempted) {
+      return `<span class="idle">${esc(label(e.worker))}: no request</span>`;
+    }
+    const cause = {success:"succeeded",blue_loss:"failed · Blue-only",
+                   red_loss:"failed · Red-only",overlap:"failed · overlapping Blue+Red"}[e.outcome] || e.outcome;
+    const task = String(e.task_type || "unknown").toUpperCase();
+    const deps = Array.isArray(e.required_resources)
+      ? e.required_resources.map(label).join(" + ")
+      : "—";
+    const access = e.access_states
+      ? Object.entries(e.access_states).map(([r,s]) => `${label(r)}=${s}`).join(", ")
+      : "—";
+    return `<span class="${esc(e.outcome.replace("_","-"))}"><b>${esc(label(e.worker))} · ${esc(task)}</b>: ${esc(cause)} · needs ${esc(deps)} · access [${esc(access)}]</span>`;
+  }).join("<br>");
+  const followup = frame.follow_up === null || frame.follow_up === undefined ? "none (not a new alert field)" :
     `${frame.follow_up.toFixed(2)} for ${label(frame.follow_up_target)}`;
   const alertKind = frame.alert_kind || "new_alert";
   const blueSaw = alertKind === "no_new_alert"
-    ? "No new alert"
+    ? "<b>No new alert</b> · quiet turn / no fabricated benign telemetry"
     : alertKind === "follow_up_only"
-      ? `Follow-up only for <b>${esc(label(frame.follow_up_target || frame.evidence_target))}</b> · score ${frame.follow_up === null ? "—" : frame.follow_up.toFixed(2)} · not a new alert`
-      : `New alert on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}`;
+      ? `<b>Follow-up only</b> for <b>${esc(label(frame.follow_up_target || frame.evidence_target))}</b> · score ${frame.follow_up === null || frame.follow_up === undefined ? "—" : frame.follow_up.toFixed(2)} · <em>not a new alert</em>`
+      : `<b>New alert</b> on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}`;
+  const continuing = Object.entries(frame.resource_status || {}).filter(([,status]) => status !== "normal");
+  const carry = continuing.length
+    ? continuing.map(([r,s]) => `${label(r)} ${s}`).join(" · ")
+    : "none";
   $("details-"+side).innerHTML = `
     <div class="summary-bar"><span>BLUE-CAUSED WORK LOST <strong>${frame.blue_lost_work_cum} / ${requests}</strong></span><span>EPISODE TOTAL <strong>${run.metrics.blue_lost_work}</strong></span></div>
-    <div class="detail-row"><span class="label">RED DID</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))}</span></div>
+    <div class="detail-row"><span class="label">RED DID</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))} <em>(ground truth action/target)</em></span></div>
     <div class="detail-row"><span class="label">SENSOR</span><span><b>${esc(alertKind.replaceAll("_"," ").toUpperCase())}</b></span></div>
     <div class="detail-row"><span class="label">BLUE SAW</span><span>${blueSaw}</span></div>
     <div class="detail-row"><span class="label">BLUE DID</span><span><b>${esc(frame.blue_kind.toUpperCase())}</b> ${esc(label(frame.blue_target))}${frame.intervention_unnecessary ? ' <em>· no attack to contain on this resource</em>' : ''}</span></div>
     <div class="detail-row"><span class="label">FOLLOW-UP</span><span>${esc(followup)}</span></div>
+    <div class="detail-row"><span class="label">RESTRICTIONS</span><span>${esc(carry)}</span></div>
     <div class="detail-row"><span class="label">WORK</span><span>${outcomes}</span></div>`;
 }
 
