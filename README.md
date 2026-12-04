@@ -1,130 +1,345 @@
-# Attacker-Induced Defensive Disruption — laptop simulation prototype
+# Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption
 
-**Status: EXPLORATORY SIMULATION.** The source is synthetic and Blue thresholds are not validated against real security telemetry. The included seeded run is reproducible, but **not a real-world effectiveness estimate or a final paper result**.
+**CPU-only Python simulation of autonomous cyber defense under imperfect alerts**
 
-This project illustrates the methods proposed in Section 6 of *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption*.
+[![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Stdlib only](https://img.shields.io/badge/Dependencies-stdlib%20only-0B7285)](requirements.txt)
+[![CPU only](https://img.shields.io/badge/Compute-CPU%20only-495057)](requirements.txt)
+[![Tests](https://img.shields.io/badge/Tests-unittest-2B8A3E)](tests/)
+[![Status](https://img.shields.io/badge/Status-synthetic%20simulator-C92A2A)](AGENTS.md)
 
-## Corporate-inspired abstraction
-- Two legitimate employees (`alice`, `bob`) use one shared service.
-- Each submits a synthetic work request per turn with probability 0.8.
-- `bob` has extra operational weight only in the `critical` scenario.
-- Red selects wait, probe, provoke, or attack. Provocation creates noisy alerts but **no direct compromise**.
-- Blue receives imperfect severity/corroboration and may monitor, request a follow-up, temporarily restrict, or block.
-- Red sees only its target's access state, own attack progress, last action, and a time bin. The full trace printed by `demo.py` is for the **researcher**, not a Red-agent observation.
-- Direct attack effects, defensive restrictions and overlapping failures are logged separately.
+> **Research status.** This repository implements a reproducible, corporate-inspired *simulation* for Section 6 of the manuscript *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption*. It is **not** a live network product, malware toolkit, or validated enterprise SOC evaluation. Thresholds, telemetry noise, and workloads are synthetic. Reported numbers describe simulator behaviour under fixed seeds; they are **not** real-world effectiveness estimates.
 
-## Quick start: no GPU, external package or network required
+For recruiters and hiring managers: this project shows end-to-end research engineering — information-partitioned multi-agent simulation, tabular Q-learning, fixed autonomous defender policies, fair matched-seed evaluation, bootstrap uncertainty reporting, unit tests, and a browser replay that visualizes *recorded* Python outcomes.
 
-From inside this folder:
+For researchers: scientific invariants, seed bands, work-loss accounting, calibration gaps, and experiment artifacts are documented below and in [`docs/RESEARCH_METHODOLOGY.md`](docs/RESEARCH_METHODOLOGY.md), [`outputs/blue_policy_v2/stage6_reproducibility.md`](outputs/blue_policy_v2/stage6_reproducibility.md), and [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
 
-```bash
-python --version
-python -m unittest discover -s tests -v
-python demo.py --blue staged --red scripted --quality medium --seed 1234
-python demo.py --blue gather --red learned --quality low --train-episodes 250 --seed 1234
-python demo.py --blue gather --red scripted-provocation --quality low --seed 1234
-python demo.py --blue gather --red learned-provocation --quality low --train-episodes 250 --seed 1234
-```
+---
 
-Use `python3` on macOS/Linux if `python` is not available, or `py -3` on Windows.
+## Research overview and motivation
 
-`learned-provocation` trains Red using only wait, probe, and provoke actions
-(seven choices including targets). It cannot perform a genuine attack, so
-any Blue access restriction in this scenario has no actual attack to contain.
-Compare it with `scripted-provocation` across repeated episodes rather than
-drawing conclusions from one printed demo. The existing `learned` mode still
-allows genuine attacks and tests the mixed objective.
+Autonomous defenders that act on uncertain alerts can harm legitimate work even when no compromise occurs. An adversary may therefore try to *provoke* noisy alerts — **provocation creates imperfect evidence but no direct compromise** — hoping that Blue’s response itself disrupts operations. Separately, **genuine simulated attacks** attempt foothold progress and can cause Red-only work loss when compromise succeeds.
 
-### Pilot protocol
+This prototype studies that tradeoff in a tiny corporate abstraction:
 
-```bash
-python calibrate.py --development-episodes 80
-python run_experiments.py --train-episodes 200 --evaluation-episodes 50 --training-seeds 2 --calibration configs/blue_calibration.json
-python summarize_results.py --input outputs/pilot_episodes.csv --calibration configs/blue_calibration.json
-```
-
-The calibration script tunes on **development seeds 20000+**; training uses **10000000+**; evaluation uses **50000+**. Check that baseline containment is sufficiently matched before interpreting any between-policy differences. Source values and threshold grids are synthetic and are not measured real-enterprise IDS statistics.
-
-`outputs/pilot_episodes.csv` is a low-budget pilot. It now includes an
-`adaptive_provocation` scenario alongside the existing mixed learned and
-scripted scenarios. Attack containment is undefined in no-attack scenarios.
-Do not add pilot rows to Results without validating assumptions, calibration,
-and convergence, and running a preregistered held-out experiment.
-
-### Results table and episode replay
-
-The included `outputs/results_summary.md` is a **descriptive synthetic run**
-using five independent Red training seeds, 250 training episodes per seed, and
-100 evaluation episodes per trained Red. Scripted scenarios use 100 evaluation
-episodes per Blue policy and evidence quality. The raw
-`outputs/seeded_episodes.csv` and `configs/blue_calibration.json` are included.
-The table keeps Blue-only legitimate-work loss and genuine-attack containment
-in separate scenarios. It has no confidence intervals and says nothing about
-real-world networks.
-
-To rerun the CPU-only experiment and make a readable table:
-
-```bash
-python calibrate.py --development-episodes 80
-python run_experiments.py --train-episodes 250 --evaluation-episodes 100 --training-seeds 5 --calibration configs/blue_calibration.json --out outputs/seeded_episodes.csv
-python summarize_results.py --input outputs/seeded_episodes.csv --calibration configs/blue_calibration.json --out outputs/results_summary.csv
-```
-
-To watch a single episode in the browser:
-
-```bash
-python export_replays.py --red scripted-provocation --quality low --seed 1234 --calibration configs/blue_calibration.json
-python -m http.server 8000
-```
-
-Open `http://localhost:8000/viewer/`. The folder already includes a
-calibrated scripted-provocation replay to try before running the exporter.
-For a separately trained Red against each Blue, regenerate it with:
-
-```bash
-python export_replays.py --red learned-provocation --quality low --seed 1234 --train-episodes 250 --calibration configs/blue_calibration.json
-```
-
-The viewer plays **recorded Python outcomes** and has synchronized turns and
-independent Blue selectors. Scripted Red follows the same action schedule for
-all three policies. Learned Red may choose different actions after different
-Blue responses, even with the same evaluation seed. Ground truth is visible
-to the researcher, never to either agent. If a local server is unavailable,
-open `viewer/index.html` directly and choose `viewer/replay.json` using
-**OPEN REPLAY JSON**.
-
-## Research accounting
-- `blue_lost_work`: work failed solely because an active Blue access restriction applied, given the realized attack state.
-- `red_lost_work`: work failed solely because a genuine attack compromised the target or shared service.
-- `overlap_work`: work could be disrupted by both direct compromise and active Blue restriction (recorded separately; not double counted).
-- `unnecessary_interventions`: interventions on resources with no genuine attack currently occurring against them and no foothold already active at that resource (an operational definition, not the only concept of disproportionality).
-- `containment_given_attack`: defined only if genuine attack attempts occurred, and equals one if no compromise event occurred in the episode. In provocation-only and no-Red scenarios it is undefined.
-
-### Caveats for the professor
-- Prototype policies are **not** guaranteed to have matched genuine-attack containment until calibration succeeds, which must be checked and documented. A policy may appear to preserve availability simply because it fails to contain attacks.
-- The reward for the disruption-seeking Red is a visible access loss proxy, credited once per observed access-state transition for each target. It does **not** use private Blue-caused work-loss metrics as an oracle. This is an intentional realism constraint.
-- The follow-up evidence generator shares some latent bias with the initial alert. This is a synthetic structural assumption that must be varied in sensitivity studies.
-- The accounting is a per-turn cause decomposition, not a complete counterfactual causal inference analysis over diverging trajectories.
-- Approximate resource importance is modelled by weights; changing a weight changes metric magnitudes and not Blue's actions.
-- The Q learner has partial observations and may exhibit state aliasing; convergence to the true POMDP-optimal policy is not claimed.
-- Do not call these outputs real-enterprise effectiveness estimates.
-
-## Files
-
-| File | Purpose |
+| Entity | Role in the simulator |
 |---|---|
-| `simcore.py` | Ground truth, noisy evidence, green requests, interventions, logging |
-| `policies.py` | Three fixed autonomous Blue strategies |
-| `agents.py` | Scripted Red baseline and tabular Q-learning Red |
-| `experiment.py` | Train/evaluation split and per-episode metrics |
-| `calibrate.py` | Development-only threshold selection |
-| `run_experiments.py` | Structured pilot matrix, CSV output |
-| `demo.py` | Single readable episode for a professor demonstration |
-| `tests/test_sim.py` | Seven accounting, replay, summary, and repeatability checks |
-| `summarize_results.py` | Descriptive nine-row CSV and Markdown table |
-| `export_replays.py` | Researcher-facing replay export for three Blue policies |
-| `viewer/` | Animated side-by-side episode player; no browser-side training |
+| Alice & Bob | Legitimate employees; each turn attempts work with probability `0.8` ([`simcore.py`](simcore.py)) |
+| Shared service | Common dependency for `SHARED` tasks |
+| Red | Only RL agent (tabular Q-learning) **or** fixed scripted schedules ([`agents.py`](agents.py)) |
+| Blue | Fixed autonomous policies that select `monitor` / `gather` / `restrict` / `block` from imperfect `Evidence` only ([`policies.py`](policies.py)) |
 
-## Professor meeting and full setup instructions
+Information access is intentional and asymmetric:
 
-Start with `PROFESSOR_MEETING_GUIDE.md` for Windows/macOS/Linux terminal commands, a 5-minute presentation, methods rationale, and a November–December study schedule.
+- **Blue** sees `Evidence` (alert kind, severity, corroboration, optional delayed follow-up). It never sees true activity kind or Red’s attack-progress state.
+- **Red** sees `RedObservation` (phase bin, last action/target, visible access status, own attack progress). It never sees Blue’s private risk score, hidden attack labels, or green work-loss metrics.
+- **Researchers** see full trajectories, cause-partitioned work outcomes, and evaluation fields such as `weighted_blue_loss`.
+
+Work failures are partitioned — never collapsed into a single “lost request” label:
+
+| Metric | Meaning |
+|---|---|
+| `blue_lost_work` | Failed solely because an active Blue restriction applied |
+| `red_lost_work` | Failed solely because a genuine compromise affected required resources |
+| `overlap_work` | Both Blue restriction and Red compromise could apply (recorded separately; not double-counted) |
+
+`containment_given_attack` is defined **only** when genuine attack attempts occurred. It is **undefined** in provocation-only and quiet/no-Red episodes.
+
+---
+
+## Interactive demo
+
+The browser viewer is an animated researcher replay. It **does not train agents in the browser** and **does not re-run reinforcement learning**. It loads JSON episode logs exported from the Python simulator and plays those recorded turns side by side for Immediate, Gather, and Staged Blue policies.
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open:
+
+- Provocation illustration (default): [http://localhost:8000/viewer/](http://localhost:8000/viewer/)
+- Genuine-attack illustration: use **OPEN REPLAY JSON** and select [`outputs/blue_policy_v2/replay_genuine_seed70456.json`](outputs/blue_policy_v2/replay_genuine_seed70456.json)
+
+Stage 6 illustration seeds were locked **before** inspecting outcomes ([`stage6_illustration_seeds.json`](outputs/blue_policy_v2/stage6_illustration_seeds.json)):
+
+| Case | Seed | Target | Quality | Replay file |
+|---|---:|---|---|---|
+| Misleading-alert provocation (no genuine compromise schedule) | `70123` | `shared_service` | `medium` | [`replay_provocation_seed70123.json`](outputs/blue_policy_v2/replay_provocation_seed70123.json) |
+| Genuine simulated attack | `70456` | `shared_service` | `medium` | [`replay_genuine_seed70456.json`](outputs/blue_policy_v2/replay_genuine_seed70456.json) |
+
+Viewer behaviour (implemented in [`viewer/`](viewer/)):
+
+- Same scripted Red schedule and matched initial evidence across the three Blue panes
+- Red’s actual action/target shown separately from imperfect evidence Blue sees
+- Quiet turns labelled **No new alert**; follow-ups shown separately from new alerts
+- Carry-over restrictions, LOCAL/SHARED task labels, dependencies, and Blue / Red / overlap failure causes
+
+If a local server is unavailable, open [`viewer/index.html`](viewer/index.html) and choose a replay JSON via **OPEN REPLAY JSON**.
+
+---
+
+## Research objectives
+
+1. Implement a deterministic, seed-controlled corporate cyber-response abstraction with partitioned information and cause-labelled work loss.
+2. Compare three **fixed** autonomous Blue response strategies under matched workloads and matched Red schedules.
+3. Calibrate Blue thresholds on **development** seeds only, freeze them, then evaluate on disjoint seeds.
+4. Separate **provocation-only** disruption from **genuine-attack** containment (containment undefined when no attack attempts occur).
+5. Train tabular Q-learning Red independently against each frozen Blue policy; compare learned behaviour with scripted baselines under disjoint evaluation seeds.
+6. Export researcher-facing animated replays that display recorded simulation data rather than live RL in the browser.
+
+---
+
+## System architecture
+
+![System architecture of the defensive-disruption simulation](assets/diagrams/system-architecture.svg)
+
+Figure: information-partitioned architecture from [`simcore.py`](simcore.py), [`agents.py`](agents.py), [`policies.py`](policies.py), [`experiment.py`](experiment.py), and [`export_replays.py`](export_replays.py). Solid arrows are agent-visible channels (`RedObservation` / visible access feedback; imperfect `Evidence`; actions and `BlueDecision`). The dashed lower band is **researcher-only** ground-truth logging, private work-loss metrics (`weighted_blue_loss`, cause partitions), experiment outputs, replay export, and browser visualization — never returned as agent observations during an episode.
+
+Core modules:
+
+| Module | Responsibility |
+|---|---|
+| [`simcore.py`](simcore.py) | Environment, evidence generation, LOCAL/SHARED work, metrics, trajectories |
+| [`policies.py`](policies.py) | Fixed Blue policies (`ImmediateBlue`, `GatherBlue`, `StagedBlue`) |
+| [`agents.py`](agents.py) | Scripted Red baselines and `QLearningRed` |
+| [`experiment.py`](experiment.py) | Episode loop, Red training, evaluation helpers |
+| [`blue_policy_protocol.py`](blue_policy_protocol.py) / [`run_blue_policy_v2.py`](run_blue_policy_v2.py) | Fair matched Blue-policy evaluation matrix |
+| [`red_comparison_protocol.py`](red_comparison_protocol.py) / [`run_red_comparison_v2.py`](run_red_comparison_v2.py) | Scripted-versus-learned Red comparison |
+| [`export_stage6_replays.py`](export_stage6_replays.py) | Locked-seed researcher replay export |
+| [`viewer/`](viewer/) | Animated side-by-side player for recorded JSON |
+| [`tests/`](tests/) | Accounting, fairness, seed-disjointness, and protocol checks |
+
+---
+
+## Tabular Q-learning Red agent
+
+Red is the **only** reinforcement-learning agent in this project. Implementation: [`QLearningRed`](agents.py) — model-free tabular Q-learning with ε-greedy exploration during training and deterministic greedy tie-breaking after `freeze()`.
+
+Default hyperparameters in code: `alpha=0.16`, `gamma=0.93`, `epsilon=0.30` (decayed during training in [`experiment.train_red`](experiment.py)).
+
+Action modes:
+
+| Mode | Allowed actions | Intent |
+|---|---|---|
+| Mixed (`learned`) | `wait`, `probe`, `provoke`, `attack` × targets | Conventional + disruption-capable attacker |
+| Provocation-only (`learned-provocation`) | `wait`, `probe`, `provoke` only | No genuine attack capability; containment is undefined |
+
+Training constraints (scientific):
+
+- State keys use `RedObservation` fields only — no hidden Blue/work-loss features.
+- Disruption reward is a **visible access-status proxy**, not researcher-only `weighted_blue_loss`.
+- Red is trained **independently against each frozen Blue policy**.
+- Training episode seeds use the floor `10_000_000 + training_seed * 100_000 + j` and must remain disjoint from development/evaluation bands.
+- Partial observability / state aliasing is expected; **convergence to a POMDP-optimal policy is not claimed**.
+
+Scripted baselines (`ScriptedRed`, `TargetedScriptedRed`, fixed schedules) remain the transparent comparison points for provocation and genuine-attack cases.
+
+---
+
+## Autonomous Blue defense strategies
+
+Blue policies are **fixed decision rules**, not trained RL agents. They act autonomously each turn from `Evidence` alone ([`policies.py`](policies.py)):
+
+| Policy | Behaviour summary |
+|---|---|
+| **Immediate** (`ImmediateBlue`) | On a **new alert**, block if `risk_score ≥ threshold`; otherwise monitor. Quiet / follow-up-only turns → monitor. |
+| **Gather** (`GatherBlue`) | Low/high risk bands: monitor, request follow-up (`gather`), or block; delayed follow-up score can trigger block. |
+| **Staged** (`StagedBlue`) | On new alerts: temporary `restrict` in a mid band; `block` when high risk coincides with sufficient alert repetition. |
+
+Calibration freezes thresholds on development seeds (target containment ≈ 0.85 at medium quality), then reuses the same parameters across evidence qualities. Remaining containment gaps are recorded explicitly — policies are **not** guaranteed to be perfectly matched. See [`outputs/blue_policy_v2/calibration.json`](outputs/blue_policy_v2/calibration.json).
+
+---
+
+## Experimental methodology
+
+### Scenario families
+
+| Case | Red behaviour | Containment |
+|---|---|---|
+| `quiet_work` / no-Red | No attacker activity | Undefined |
+| `provocation` | Misleading alerts only; **no direct compromise** from provoke | Undefined |
+| `genuine` | Simulated attack attempts that can produce compromise | Defined when attack attempts > 0 |
+
+### Seed separation
+
+| Band | Purpose | Where used |
+|---|---|---|
+| Development `30000–30079` (v2) | Blue threshold selection only | [`calibrate_blue_policy_v2.py`](calibrate_blue_policy_v2.py) |
+| Evaluation `70000+` (Stage 4) | Held-out Blue-policy matrix | [`run_blue_policy_v2.py`](run_blue_policy_v2.py) |
+| Evaluation `80000+` (Stage 5) | Scripted vs learned Red comparison | [`red_comparison_protocol.py`](red_comparison_protocol.py) |
+| Training `≥ 10_000_000` | Per-episode Red training seeds | [`experiment.train_red`](experiment.py) |
+
+Legacy pilot calibration in [`calibrate.py`](calibrate.py) used development `20000+` and evaluation `50000+` with [`configs/blue_calibration.json`](configs/blue_calibration.json). Do not mix legacy pilot rows with v2 evaluation without documenting the protocol change.
+
+### Fairness rules (Blue-policy v2)
+
+For matched comparisons, episodes share:
+
+1. Identical `TargetedScriptedRed` schedule per case / target / seed  
+2. Identical exogenous work attempts and LOCAL/SHARED task types  
+3. Identical new-alert severity / corroboration noise  
+4. Blue may then diverge on restrictions and follow-up-driven evidence  
+
+Documented in [`outputs/blue_policy_v2/experiment_config.json`](outputs/blue_policy_v2/experiment_config.json).
+
+### Evidence quality
+
+Synthetic Gaussian noise levels `low` / `medium` / `high` (`_SIGMA` in [`simcore.py`](simcore.py)). Thresholds are **not** re-tuned per quality after freeze.
+
+---
+
+## Preliminary experimental results
+
+**Scope.** Numbers below are **synthetic simulator findings** from the Blue-policy v2 pipeline (Stages 4–5), packaged for discussion drafting. They are not enterprise SOC measurements. Bootstrap intervals describe uncertainty under the simulator’s paired/clustered resampling — not transportability to real networks. Full write-up: [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
+
+### Stage 4 — Blue policies under scripted Red (28 500 episode rows)
+
+Calibration gaps on development seeds (distance from target containment 0.85): immediate `0.025`, gather `0.025`, staged `0.0125` ([`results_summary.md`](outputs/blue_policy_v2/results_summary.md)).
+
+| Case | Blue | Blue-only loss / 100 attempts | Containment / 100 attack eps | Success % |
+|---|---|---:|---:|---:|
+| quiet_work | immediate / gather / staged | 0.00 | undefined | 100.00 |
+| provocation | gather | **19.75** | undefined | 80.25 |
+| provocation | immediate | 23.18 | undefined | 76.82 |
+| provocation | staged | 31.56 | undefined | 68.44 |
+| genuine | gather | 21.33 | **87.60** | 78.21 |
+| genuine | immediate | 20.86 | 86.33 | 78.51 |
+| genuine | staged | 18.47 | 84.07 | 80.82 |
+
+Selected paired-bootstrap contrasts (simulator; 2000 replicates; seed `20261202`):
+
+- Provocation blue-loss/100, Immediate − Gather: **3.415** \[95% CI 3.173, 3.650\]
+- Genuine containment/100, Gather − Staged: **3.533** \[95% CI 2.311, 4.800\]
+
+Illustrative ranking rule (TOLERANCE = 0.05 design assumption, not validated): among policies near best observed genuine containment, prefer lowest provocation blue-only loss → **gather**. Pareto front for (max genuine containment, min provocation blue loss) also lists **gather**. See [`section7_containment_vs_work_loss.svg`](outputs/blue_policy_v2/section7_containment_vs_work_loss.svg).
+
+### Stage 5 — Scripted versus learned Red (exploratory)
+
+Under provocation-only learning, Q-learning Red does **not** reliably beat all fixed provocation scripts on Blue disruption; several Gather contrasts are inconclusive or mixed. Under mixed-objective learning, learned Red often increases Blue-only loss **and** compromise frequency relative to scripted genuine/mixed baselines. Details and CIs: [`red_comparison_summary.md`](outputs/blue_policy_v2/red_comparison_summary.md), [`section7_scripted_vs_learned.csv`](outputs/blue_policy_v2/section7_scripted_vs_learned.csv).
+
+### Legacy descriptive pilot
+
+An earlier nine-row table remains in [`outputs/results_summary.md`](outputs/results_summary.md) / [`outputs/seeded_episodes.csv`](outputs/seeded_episodes.csv). It has **no** confidence intervals and uses the legacy calibration path. Prefer `outputs/blue_policy_v2/` for the fair Blue-policy and scripted-vs-learned analyses.
+
+---
+
+## Getting started
+
+Requires Python 3. No third-party packages, GPU, or network APIs ([`requirements.txt`](requirements.txt)).
+
+```bash
+python3 --version
+python3 -m unittest discover -s tests -v
+```
+
+### Single-episode terminal demo
+
+```bash
+python3 demo.py --blue staged --red scripted --quality medium --seed 1234
+python3 demo.py --blue gather --red scripted-provocation --quality low --seed 1234
+python3 demo.py --blue gather --red learned-provocation --quality low --train-episodes 250 --seed 1234
+```
+
+Printed traces are for the **researcher**. They are not Red’s observation channel.
+
+### Blue-policy v2 evaluation (already packaged under `outputs/blue_policy_v2/`)
+
+```bash
+python3 calibrate_blue_policy_v2.py --development-episodes 80 --out-dir outputs/blue_policy_v2
+python3 run_blue_policy_v2.py --evaluation-episodes 500 --out-dir outputs/blue_policy_v2
+python3 analyze_blue_policy_v2.py --expected-rows 28500 --out-dir outputs/blue_policy_v2
+```
+
+### Scripted vs learned Red (Stage 5)
+
+```bash
+python3 run_red_comparison_v2.py --train-episodes 250 --training-seeds 5 \
+  --evaluation-episodes 100 --out-dir outputs/blue_policy_v2
+python3 analyze_red_comparison_v2.py --out-dir outputs/blue_policy_v2
+```
+
+### Stage 6 replays and Section 7 package
+
+```bash
+python3 export_stage6_replays.py --out-dir outputs/blue_policy_v2
+python3 package_section7_findings.py --out-dir outputs/blue_policy_v2
+python3 -m http.server 8000
+```
+
+### Legacy pilot (do not overwrite v2 artifacts)
+
+```bash
+python3 calibrate.py --development-episodes 80
+python3 run_experiments.py --train-episodes 250 --evaluation-episodes 100 \
+  --training-seeds 5 --calibration configs/blue_calibration.json \
+  --out outputs/seeded_episodes.csv
+python3 summarize_results.py --input outputs/seeded_episodes.csv \
+  --calibration configs/blue_calibration.json --out outputs/results_summary.csv
+```
+
+Presentation notes for meetings: [`PROFESSOR_MEETING_GUIDE.md`](PROFESSOR_MEETING_GUIDE.md).
+
+---
+
+## Repository structure
+
+```text
+.
+├── simcore.py / agents.py / policies.py / experiment.py
+├── demo.py / calibrate.py / run_experiments.py / summarize_results.py / export_replays.py
+├── calibrate_blue_policy_v2.py / run_blue_policy_v2.py / analyze_blue_policy_v2.py
+├── run_red_comparison_v2.py / analyze_red_comparison_v2.py
+├── export_stage6_replays.py / package_section7_findings.py
+├── blue_policy_protocol.py / red_comparison_protocol.py
+├── configs/blue_calibration.json          # legacy pilot calibration
+├── tests/                                 # unittest suite
+├── viewer/                                # recorded-episode replay UI
+├── outputs/
+│   ├── results_summary.md                 # legacy descriptive pilot
+│   └── blue_policy_v2/                    # Stages 3–6 artifacts (preferred)
+├── docs/RESEARCH_METHODOLOGY.md           # preserved original README notes
+├── PROFESSOR_MEETING_GUIDE.md
+├── IMPORT_SOURCE.md
+└── AGENTS.md                              # scientific invariants for contributors
+```
+
+---
+
+## Research limitations
+
+- Synthetic environment: unvalidated telemetry noise, pedagogical threshold grids, and a controllable 50/50 LOCAL/SHARED mix by default.
+- No real packet generation, accounts, malware, exploitation, cloud APIs, or production telemetry.
+- Blue policies are fixed rules; they are **not** learned defenders.
+- Calibration does not guarantee matched containment; report gaps before interpreting availability wins.
+- Follow-up evidence shares latent structure with the initial alert — a modelling assumption for sensitivity analysis.
+- Per-turn cause decomposition is not full counterfactual causal inference over diverging trajectories.
+- Q-learning uses partial observations; convergence and optimality are not claimed.
+- Stage 4 Blue ranking uses scripted Red; Stage 5 learned comparisons are exploratory (few training seeds; clustered uncertainty).
+- Bootstrap CIs are simulator-resampling intervals, not evidence of real-world statistical significance or external validity.
+- Do not describe these outputs as enterprise security effectiveness results.
+
+---
+
+## Research contributions
+
+1. **Information-partitioned simulator** for attacker-induced defensive disruption with explicit Blue-only / Red-only / overlap work accounting.
+2. **Three fixed autonomous Blue strategies** evaluated under matched seeds, workloads, and new-alert evidence.
+3. **Disjoint development / training / evaluation seed protocol** with frozen calibration artifacts.
+4. **Tabular Q-learning Red** trained independently per Blue policy, with provocation-only and mixed action modes, without oracle access to Blue work-loss.
+5. **CPU-only reproducible pipeline** from unit tests → calibration → evaluation CSVs → paired/clustered analysis → locked-seed animated replays.
+6. **Discussion package** separating observed synthetic findings from broader implications ([`section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md)).
+
+---
+
+## References
+
+1. Project manuscript (in preparation): *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption* — this repository implements the Section 6 methods prototype. No published DOI/URL is claimed here.
+2. Preserved methodology notes: [`docs/RESEARCH_METHODOLOGY.md`](docs/RESEARCH_METHODOLOGY.md).
+3. Scientific invariants for contributors: [`AGENTS.md`](AGENTS.md).
+4. Reproducibility and seed documentation: [`outputs/blue_policy_v2/stage6_reproducibility.md`](outputs/blue_policy_v2/stage6_reproducibility.md).
+5. Synthetic findings package for discussion drafting: [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
+6. Provenance / integration notes: [`IMPORT_SOURCE.md`](IMPORT_SOURCE.md) (links to related GitHub repositories used as import sources; not a claim of peer-reviewed publication).
+
+---
+
+**Contributors noted in project records:** Shaeshan Kunalan; Rafael Nawaz ([`IMPORT_SOURCE.md`](IMPORT_SOURCE.md)).

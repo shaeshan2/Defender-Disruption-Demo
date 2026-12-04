@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" role="img"
+     aria-labelledby="title desc">
+  <title id="title">System architecture of the defensive-disruption simulation</title>
+  <desc id="desc">
+    Information-partitioned architecture: Red agents act on the synthetic environment;
+    Blue receives imperfect Evidence only; legitimate work for Alice, Bob, and the shared
+    service is accounted separately; researcher-only ground truth and private work-loss
+    metrics feed experiment outputs and browser replay, not agent observations.
+  </desc>
+
+  <defs>
+    <style type="text/css"><![CDATA[
+      :root {
+        --canvas: #f4f6f8;
+        --ink: #1a2332;
+        --muted: #5c6b7a;
+        --panel: #ffffff;
+        --panel-stroke: #c5ced8;
+        --env-fill: #eef1f4;
+        --env-stroke: #6b7785;
+        --env-header: #4b5563;
+        --research-fill: #f7f8fa;
+        --research-stroke: #7b8794;
+        --dash: #8a96a3;
+        --arrow: #4a5568;
+        --green-fill: #edf7f0;
+        --green-stroke: #2f6b45;
+        --green-header: #1f5a36;
+        --red-fill: #f8ecec;
+        --red-stroke: #9b2c2c;
+        --red-header: #7f1d1d;
+        --blue-fill: #ebf2fa;
+        --blue-stroke: #1e4f8c;
+        --blue-header: #163a66;
+        --chip: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: #0d1117;
+          --ink: #e6edf3;
+          --muted: #9da7b3;
+          --panel: #161b22;
+          --panel-stroke: #3d4754;
+          --env-fill: #1c222b;
+          --env-stroke: #8b949e;
+          --env-header: #9da7b3;
+          --research-fill: #151a21;
+          --research-stroke: #8b949e;
+          --dash: #8b949e;
+          --arrow: #adb5bd;
+          --green-fill: #13241a;
+          --green-stroke: #3d9a64;
+          --green-header: #56c07f;
+          --red-fill: #2a1515;
+          --red-stroke: #e35d5d;
+          --red-header: #f08080;
+          --blue-fill: #121c2b;
+          --blue-stroke: #5b9bd5;
+          --blue-header: #7eb6e8;
+          --chip: #0d1117;
+        }
+      }
+      .canvas { fill: var(--canvas); }
+      .title { fill: var(--ink); font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 650; letter-spacing: 0.01em; }
+      .subtitle { fill: var(--muted); font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; }
+      .h { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 650; }
+      .t { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: var(--ink); }
+      .s { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; fill: var(--muted); }
+      .tiny { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10px; fill: var(--muted); }
+      .label { font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 600; fill: var(--arrow); }
+      .panel { fill: var(--panel); stroke: var(--panel-stroke); stroke-width: 1.25; }
+      .env { fill: var(--env-fill); stroke: var(--env-stroke); stroke-width: 1.5; }
+      .env-h { fill: var(--env-header); }
+      .research { fill: var(--research-fill); stroke: var(--research-stroke); stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .research-h { fill: var(--research-stroke); }
+      .red-box { fill: var(--red-fill); stroke: var(--red-stroke); stroke-width: 1.5; }
+      .red-h { fill: var(--red-header); }
+      .blue-box { fill: var(--blue-fill); stroke: var(--blue-stroke); stroke-width: 1.5; }
+      .blue-h { fill: var(--blue-header); }
+      .green-box { fill: var(--green-fill); stroke: var(--green-stroke); stroke-width: 1.5; }
+      .green-h { fill: var(--green-header); }
+      .chip { fill: var(--chip); stroke-width: 1; }
+      .chip-red { stroke: var(--red-stroke); }
+      .chip-blue { stroke: var(--blue-stroke); }
+      .chip-green { stroke: var(--green-stroke); }
+      .chip-gray { stroke: var(--env-stroke); }
+      .arrow { fill: none; stroke: var(--arrow); stroke-width: 1.6; marker-end: url(#mArrow); }
+      .arrow-red { stroke: var(--red-stroke); marker-end: url(#mRed); }
+      .arrow-blue { stroke: var(--blue-stroke); marker-end: url(#mBlue); }
+      .arrow-green { stroke: var(--green-stroke); marker-end: url(#mGreen); }
+      .arrow-dash { fill: none; stroke: var(--dash); stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#mDash); }
+      .note { fill: var(--muted); font-family: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 10.5px; }
+      .legend-swatch { stroke-width: 1.25; }
+    ]]></style>
+
+    <marker id="mArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.2 L9,5 L0,8.8 Z" style="fill:var(--arrow)"/>
+    </marker>
+    <marker id="mRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.2 L9,5 L0,8.8 Z" style="fill:var(--red-stroke)"/>
+    </marker>
+    <marker id="mBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.2 L9,5 L0,8.8 Z" style="fill:var(--blue-stroke)"/>
+    </marker>
+    <marker id="mGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.2 L9,5 L0,8.8 Z" style="fill:var(--green-stroke)"/>
+    </marker>
+    <marker id="mDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.2 L9,5 L0,8.8 Z" style="fill:var(--dash)"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="canvas" x="0" y="0" width="1180" height="820" rx="10"/>
+
+  <!-- Title -->
+  <text class="title" x="36" y="42">System architecture — attacker-induced defensive disruption simulator</text>
+  <text class="subtitle" x="36" y="64">Information-partitioned CPU-only prototype (simcore / agents / policies / experiment / export_replays). Synthetic environment; not a live network.</text>
+
+  <!-- ===================== RED COLUMN ===================== -->
+  <rect class="red-box" x="28" y="92" width="250" height="430" rx="10"/>
+  <text class="h red-h" x="48" y="118">RED — adversarial agents</text>
+  <text class="s" x="48" y="136">agents.py · only RL learner is Red</text>
+
+  <rect class="panel" x="44" y="152" width="218" height="108" rx="7"/>
+  <text class="t" x="58" y="174" font-weight="600">Scripted baselines</text>
+  <text class="s" x="58" y="192">ScriptedRed · TargetedScriptedRed</text>
+  <text class="s" x="58" y="208">Fixed schedules: genuine /</text>
+  <text class="s" x="58" y="222">provocation / mixed / no_red</text>
+  <text class="tiny" x="58" y="242">Transparent comparison baselines</text>
+
+  <rect class="panel" x="44" y="274" width="218" height="122" rx="7"/>
+  <text class="t" x="58" y="296" font-weight="600">QLearningRed (tabular)</text>
+  <text class="s" x="58" y="314">ε-greedy train → freeze greedy</text>
+  <text class="s" x="58" y="330">State = RedObservation only</text>
+  <text class="s" x="58" y="346">Modes: mixed · provocation-only</text>
+  <text class="tiny" x="58" y="366">No Blue risk / work-loss oracle</text>
+  <text class="tiny" x="58" y="380">Trained per frozen Blue policy</text>
+
+  <rect class="chip chip-red" x="44" y="412" width="218" height="88" rx="7"/>
+  <text class="t" x="58" y="434" font-weight="600">Actions (kind, target)</text>
+  <text class="s" x="58" y="454">wait · probe · provoke · attack</text>
+  <text class="s" x="58" y="470">Targets: alice · bob · shared_service</text>
+  <text class="tiny" x="58" y="488">Provocation: alerts, no compromise</text>
+
+  <!-- ===================== ENVIRONMENT ===================== -->
+  <rect class="env" x="318" y="92" width="544" height="430" rx="10"/>
+  <text class="h env-h" x="338" y="118">SYNTHETIC ENVIRONMENT — simcore.Environment</text>
+  <text class="s" x="338" y="136">Ground truth lives here; agents never receive the full state</text>
+
+  <!-- Ground truth (researcher-visible, not agent obs) -->
+  <rect class="panel" x="338" y="152" width="246" height="150" rx="7"/>
+  <text class="t" x="352" y="174" font-weight="600">Ground truth (internal)</text>
+  <text class="s" x="352" y="194">attack_progress per resource</text>
+  <text class="s" x="352" y="210">active restrictions / blocks</text>
+  <text class="s" x="352" y="226">exogenous work schedule</text>
+  <text class="s" x="352" y="242">RNG streams (seeded, deterministic)</text>
+  <text class="tiny" x="352" y="264">Not an agent observation channel</text>
+  <text class="tiny" x="352" y="280">Logged for researchers only</text>
+
+  <!-- Evidence generation -->
+  <rect class="panel" x="598" y="152" width="244" height="150" rx="7"/>
+  <text class="t" x="612" y="174" font-weight="600">Imperfect evidence generation</text>
+  <text class="s" x="612" y="194">severity · corroboration (+ noise)</text>
+  <text class="s" x="612" y="210">alert_kind: new / follow-up / none</text>
+  <text class="s" x="612" y="226">delayed follow-up scores</text>
+  <text class="s" x="612" y="242">quality: low · medium · high</text>
+  <text class="tiny" x="612" y="264">True activity kind hidden from Blue</text>
+  <text class="tiny" x="612" y="280">Quiet WAIT → no fabricated alert</text>
+
+  <!-- Green legitimate ops -->
+  <rect class="green-box" x="338" y="320" width="504" height="180" rx="8"/>
+  <text class="h green-h" x="354" y="344">GREEN — legitimate business operations</text>
+  <text class="s" x="354" y="362">Attempt probability 0.8 / employee / turn · LOCAL or SHARED tasks</text>
+
+  <rect class="chip chip-green" x="354" y="378" width="140" height="54" rx="6"/>
+  <text class="t" x="370" y="400" font-weight="600">Alice</text>
+  <text class="s" x="370" y="418">employee account</text>
+
+  <rect class="chip chip-green" x="510" y="378" width="140" height="54" rx="6"/>
+  <text class="t" x="526" y="400" font-weight="600">Bob</text>
+  <text class="s" x="526" y="418">employee account</text>
+
+  <rect class="chip chip-green" x="666" y="378" width="156" height="54" rx="6"/>
+  <text class="t" x="682" y="400" font-weight="600">shared_service</text>
+  <text class="s" x="682" y="418">shared dependency</text>
+
+  <text class="s" x="354" y="458">LOCAL → needs employee · SHARED → needs employee + shared_service</text>
+  <text class="tiny" x="354" y="478">Outcomes partitioned: blue_lost_work · red_lost_work · overlap_work · success</text>
+  <text class="tiny" x="354" y="492">Legitimate work never emits security alerts</text>
+
+  <!-- ===================== BLUE COLUMN ===================== -->
+  <rect class="blue-box" x="902" y="92" width="250" height="430" rx="10"/>
+  <text class="h blue-h" x="922" y="118">BLUE — autonomous defense</text>
+  <text class="s" x="922" y="136">policies.py · fixed rules, not RL</text>
+
+  <rect class="panel" x="918" y="152" width="218" height="78" rx="7"/>
+  <text class="t" x="932" y="174" font-weight="600">Input: Evidence only</text>
+  <text class="s" x="932" y="192">No attack-progress state</text>
+  <text class="s" x="932" y="208">No true activity labels</text>
+
+  <rect class="chip chip-blue" x="918" y="246" width="218" height="44" rx="6"/>
+  <text class="t" x="932" y="273" font-weight="600">ImmediateBlue — threshold block</text>
+
+  <rect class="chip chip-blue" x="918" y="302" width="218" height="44" rx="6"/>
+  <text class="t" x="932" y="329" font-weight="600">GatherBlue — follow-up then act</text>
+
+  <rect class="chip chip-blue" x="918" y="358" width="218" height="44" rx="6"/>
+  <text class="t" x="932" y="385" font-weight="600">StagedBlue — restrict → block</text>
+
+  <rect class="panel" x="918" y="418" width="218" height="82" rx="7"/>
+  <text class="t" x="932" y="440" font-weight="600">BlueDecision</text>
+  <text class="s" x="932" y="458">monitor · gather · restrict · block</text>
+  <text class="tiny" x="932" y="478">Thresholds frozen after calibration</text>
+  <text class="tiny" x="932" y="492">Autonomous; not trained by RL</text>
+
+  <!-- ===================== RESEARCHER BAND ===================== -->
+  <rect class="research" x="28" y="552" width="1124" height="212" rx="10"/>
+  <text class="h research-h" x="48" y="578">RESEARCHER-ONLY ACCOUNTING &amp; ARTIFACTS — not agent observations</text>
+  <text class="s" x="48" y="596">experiment.py · export_replays.py · viewer/ · CSV / JSON outputs</text>
+
+  <rect class="panel" x="48" y="614" width="280" height="128" rx="7"/>
+  <text class="t" x="62" y="636" font-weight="600">EpisodeMetrics (private)</text>
+  <text class="s" x="62" y="654">blue_lost_work · red_lost_work</text>
+  <text class="s" x="62" y="670">overlap_work · weighted_blue_loss</text>
+  <text class="s" x="62" y="686">containment_given_attack</text>
+  <text class="tiny" x="62" y="706">weighted_blue_loss is evaluation-only</text>
+  <text class="tiny" x="62" y="722">Hidden from Red training reward</text>
+
+  <rect class="panel" x="348" y="614" width="280" height="128" rx="7"/>
+  <text class="t" x="362" y="636" font-weight="600">Experiment loop</text>
+  <text class="s" x="362" y="654">run_episode · train_red · evaluate</text>
+  <text class="s" x="362" y="670">Disjoint development / train / eval seeds</text>
+  <text class="s" x="362" y="686">Trajectory log (full researcher trace)</text>
+  <text class="tiny" x="362" y="706">demo.py prints researcher view</text>
+  <text class="tiny" x="362" y="722">Not RedObservation / Evidence</text>
+
+  <rect class="panel" x="648" y="614" width="240" height="128" rx="7"/>
+  <text class="t" x="662" y="636" font-weight="600">Replay export</text>
+  <text class="s" x="662" y="654">export_replays.py</text>
+  <text class="s" x="662" y="670">Side-by-side Blue policy runs</text>
+  <text class="s" x="662" y="686">schema: synthetic_researcher_replay</text>
+  <text class="tiny" x="662" y="706">Records Python outcomes</text>
+  <text class="tiny" x="662" y="722">Does not retrain in browser</text>
+
+  <rect class="panel" x="908" y="614" width="220" height="128" rx="7"/>
+  <text class="t" x="922" y="636" font-weight="600">Browser visualization</text>
+  <text class="s" x="922" y="654">viewer/index.html + app.js</text>
+  <text class="s" x="922" y="670">Plays recorded JSON turns</text>
+  <text class="s" x="922" y="686">Ground truth for explanation</text>
+  <text class="tiny" x="922" y="706">Never fed back to agents</text>
+  <text class="tiny" x="922" y="722">during the episode</text>
+
+  <!-- ===================== ARROWS ===================== -->
+  <!-- Red action into environment -->
+  <path class="arrow-red" d="M278,300 H310"/>
+  <text class="label" x="282" y="292">action, target</text>
+
+  <!-- RedObservation feedback -->
+  <path class="arrow-red" d="M310,250 H278"/>
+  <text class="label" x="282" y="242">RedObservation</text>
+  <text class="label" x="278" y="258" font-size="9.5">+ visible access</text>
+
+  <!-- Evidence to Blue -->
+  <path class="arrow-blue" d="M842,220 H902"/>
+  <text class="label" x="848" y="212">Evidence</text>
+
+  <!-- Blue decision back -->
+  <path class="arrow-blue" d="M902,455 H842"/>
+  <text class="label" x="848" y="447">BlueDecision</text>
+
+  <!-- Restrictions affect green work (internal) -->
+  <path class="arrow-green" d="M460,302 V318"/>
+  <text class="label" x="468" y="314">access effects</text>
+
+  <!-- Ground truth / metrics down to researcher (dashed) -->
+  <path class="arrow-dash" d="M190,522 V552"/>
+  <path class="arrow-dash" d="M590,522 V552"/>
+  <path class="arrow-dash" d="M1027,522 V552"/>
+  <text class="label" x="600" y="540">trajectory · metrics (researcher only)</text>
+
+  <!-- Metrics flow across research band -->
+  <path class="arrow-dash" d="M328,678 H348"/>
+  <path class="arrow-dash" d="M628,678 H648"/>
+  <path class="arrow-dash" d="M888,678 H908"/>
+
+  <!-- Legend -->
+  <g transform="translate(36,780)">
+    <rect class="legend-swatch red-box" x="0" y="0" width="14" height="14" rx="3"/>
+    <text class="note" x="20" y="11">Red adversary</text>
+    <rect class="legend-swatch blue-box" x="130" y="0" width="14" height="14" rx="3"/>
+    <text class="note" x="150" y="11">Blue defender</text>
+    <rect class="legend-swatch green-box" x="270" y="0" width="14" height="14" rx="3"/>
+    <text class="note" x="290" y="11">Legitimate work</text>
+    <rect class="legend-swatch env" x="420" y="0" width="14" height="14" rx="3"/>
+    <text class="note" x="440" y="11">Environment / accounting</text>
+    <line class="arrow-dash" x1="620" y1="7" x2="660" y2="7"/>
+    <text class="note" x="668" y="11">Researcher-only channel (not agent input)</text>
+  </g>
+</svg>
