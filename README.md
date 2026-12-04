@@ -91,25 +91,9 @@ If a local server is unavailable, open [`viewer/index.html`](viewer/index.html) 
 
 ## System architecture
 
-```mermaid
-flowchart LR
-  subgraph Env["Environment — simcore.Environment"]
-    GT["Ground truth\nattack progress, restrictions,\nexogenous work schedule"]
-    EV["Evidence → Blue only"]
-    RO["RedObservation → Red only"]
-    WK["Work outcomes\nblue / red / overlap / success"]
-  end
+![System architecture of the defensive-disruption simulation](assets/diagrams/system-architecture.svg)
 
-  Red["Red agent\nscripted or QLearningRed"]
-  Blue["Blue policy\nimmediate | gather | staged"]
-  Research["Researcher metrics &\nreplay JSON / CSV"]
-
-  Red -->|"action, target"| GT
-  GT --> RO --> Red
-  GT --> EV --> Blue
-  Blue -->|"monitor / gather /\nrestrict / block"| GT
-  GT --> WK --> Research
-```
+Figure: information-partitioned architecture from [`simcore.py`](simcore.py), [`agents.py`](agents.py), [`policies.py`](policies.py), [`experiment.py`](experiment.py), and [`export_replays.py`](export_replays.py). Solid arrows are agent-visible channels (`RedObservation` / visible access feedback; imperfect `Evidence`; actions and `BlueDecision`). The dashed lower band is **researcher-only** ground-truth logging, private work-loss metrics (`weighted_blue_loss`, cause partitions), experiment outputs, replay export, and browser visualization — never returned as agent observations during an episode.
 
 Core modules:
 
