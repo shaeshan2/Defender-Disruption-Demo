@@ -17,7 +17,7 @@ function showMessage(message, error=false) {
 
 function validate(data) {
   if (!data || data.schema_version !== 1 || data.kind !== "synthetic_researcher_replay")
-    throw new Error("Unsupported replay format. Use export_replays.py to create one.");
+    throw new Error("Unsupported replay format. Use export_replays.py or export_stage6_replays.py to create one.");
   for (const name of Object.keys(policies)) {
     if (!Array.isArray(data.runs?.[name]?.turns) || !data.runs[name].turns.length)
       throw new Error(`Replay is missing ${name} turns.`);
@@ -26,24 +26,47 @@ function validate(data) {
   if (new Set(lengths).size !== 1) throw new Error("Policy replays have different lengths.");
 }
 
+function formatContainment(metrics) {
+  // Preserve scientific rule: undefined when no genuine attack attempts.
+  if (metrics.containment_given_attack === null || metrics.containment_given_attack === undefined)
+    return "undefined (no attack attempts)";
+  return metrics.containment_given_attack ? "contained (no compromise)" : "not contained (compromise recorded)";
+}
+
+function cumDelta(frames, index, key) {
+  const current = Number(frames[index]?.[key] ?? 0);
+  const previous = index > 0 ? Number(frames[index - 1]?.[key] ?? 0) : 0;
+  return current - previous;
+}
+
 function load(data) {
   validate(data);
   pause(); replay = data; turn = 0;
   $("seek").max = data.runs.staged.turns.length - 1;
-  $("mode-label").textContent = data.metadata.red_mode.replaceAll("-", " ").toUpperCase();
-  $("run-label").textContent = `${data.metadata.quality.toUpperCase()} EVIDENCE  ·  SEED ${data.metadata.evaluation_seed}`;
-  $("comparison-note").textContent = data.metadata.comparison_note;
-  showMessage("Recorded Python simulation · researcher view · illustrative episode, not an aggregate result");
+  $("mode-label").textContent = String(data.metadata.red_mode || "").replaceAll("-", " ").toUpperCase();
+  const caseLabel = data.metadata.case ? `${String(data.metadata.case).toUpperCase()} · ` : "";
+  $("run-label").textContent =
+    `${caseLabel}${String(data.metadata.quality || "").toUpperCase()} EVIDENCE  ·  SEED ${data.metadata.evaluation_seed}`;
+  $("comparison-note").textContent = data.metadata.comparison_note ||
+    "Recorded outcomes from the Python simulation";
+  showMessage("Researcher view · recorded synthetic simulation · illustrative episode from Python exports, not an aggregate result");
   render();
 }
 
 function renderPanel(side) {
   const name = $("policy-"+side).value;
   const run = replay.runs[name];
-  const frame = run.turns[turn];
-  $("scene-"+side).innerHTML = renderCartoonScene(frame,turn+1,Number($("speed").value));
+  const frames = run.turns;
+  const frame = frames[turn];
+  $("scene-"+side).innerHTML = renderCartoonScene(frame, turn+1, Number($("speed").value));
 
-  const requests = run.turns.slice(0,turn+1).flatMap(f => f.work_events).filter(e => e.attempted).length;
+  const attemptedSoFar = frames.slice(0, turn+1).flatMap(f => f.work_events).filter(e => e.attempted).length;
+  const attemptedThisTurn = frame.work_events.filter(e => e.attempted).length;
+  const blueDelta = cumDelta(frames, turn, "blue_lost_work_cum");
+  const redDelta = cumDelta(frames, turn, "red_lost_work_cum");
+  const overlapThisTurn = frame.work_events.filter(e => e.attempted && e.outcome === "overlap").length;
+  const successThisTurn = frame.work_events.filter(e => e.attempted && e.outcome === "success").length;
+
   const outcomes = frame.work_events.map(e => {
     if (!e.attempted) {
       return `<span class="idle">${esc(label(e.worker))}: no request</span>`;
@@ -58,34 +81,74 @@ function renderPanel(side) {
       ? Object.entries(e.access_states).map(([r,s]) => `${label(r)}=${s}`).join(", ")
       : "—";
     return `<span class="${esc(e.outcome.replace("_","-"))}"><b>${esc(label(e.worker))} · ${esc(task)}</b>: ${esc(cause)} · needs ${esc(deps)} · access [${esc(access)}]</span>`;
-  }).join("<br>");
-  const followup = frame.follow_up === null || frame.follow_up === undefined ? "none (not a new alert field)" :
+  }).join("");
+
+  const followup = frame.follow_up === null || frame.follow_up === undefined ? "none delivered this turn" :
     `${frame.follow_up.toFixed(2)} for ${label(frame.follow_up_target)}`;
   const alertKind = frame.alert_kind || "new_alert";
+  const alertChipClass = alertKind === "no_new_alert" ? "alert-none"
+    : alertKind === "follow_up_only" ? "alert-follow" : "alert-new";
+  const alertChipText = alertKind === "no_new_alert" ? "No new alert"
+    : alertKind === "follow_up_only" ? "Follow-up only" : "New alert";
+
   const blueSaw = alertKind === "no_new_alert"
-    ? "<b>No new alert</b> · quiet turn / no fabricated benign telemetry"
+    ? "<b>No new alert</b> · quiet turn / no fabricated benign telemetry · <em>not visible as a fresh alert to Blue</em>"
     : alertKind === "follow_up_only"
       ? `<b>Follow-up only</b> for <b>${esc(label(frame.follow_up_target || frame.evidence_target))}</b> · score ${frame.follow_up === null || frame.follow_up === undefined ? "—" : frame.follow_up.toFixed(2)} · <em>not a new alert</em>`
       : `<b>New alert</b> on <b>${esc(label(frame.evidence_target))}</b> · severity ${frame.severity.toFixed(2)} · corroboration ${frame.corroboration.toFixed(2)} · risk ${frame.risk_score.toFixed(2)} · recent alerts ${frame.repeated_alerts}`;
+
   const continuing = Object.entries(frame.resource_status || {}).filter(([,status]) => status !== "normal");
   const carry = continuing.length
     ? continuing.map(([r,s]) => `${label(r)} ${s}`).join(" · ")
     : "none";
+  const carryChip = continuing.length
+    ? `<span class="chip restrict" title="Access effects still active from earlier Blue actions"><b>Restrictions</b> ${esc(carry)}</span>`
+    : `<span class="chip" title="No degraded/blocked resources this turn"><b>Restrictions</b> none</span>`;
+
+  const unnecessary = frame.intervention_unnecessary
+    ? `<span class="chip warn" title="Blue restricted/blocked a resource with no genuine attack against it and no foothold already active there"><b>Unnecessary intervention</b></span>`
+    : "";
+
+  const m = run.metrics;
   $("details-"+side).innerHTML = `
-    <div class="summary-bar"><span>BLUE-CAUSED WORK LOST <strong>${frame.blue_lost_work_cum} / ${requests}</strong></span><span>EPISODE TOTAL <strong>${run.metrics.blue_lost_work}</strong></span></div>
-    <div class="detail-row"><span class="label">RED DID</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))} <em>(ground truth action/target)</em></span></div>
-    <div class="detail-row"><span class="label">SENSOR</span><span><b>${esc(alertKind.replaceAll("_"," ").toUpperCase())}</b></span></div>
-    <div class="detail-row"><span class="label">BLUE SAW</span><span>${blueSaw}</span></div>
-    <div class="detail-row"><span class="label">BLUE DID</span><span><b>${esc(frame.blue_kind.toUpperCase())}</b> ${esc(label(frame.blue_target))}${frame.intervention_unnecessary ? ' <em>· no attack to contain on this resource</em>' : ''}</span></div>
-    <div class="detail-row"><span class="label">FOLLOW-UP</span><span>${esc(followup)}</span></div>
-    <div class="detail-row"><span class="label">RESTRICTIONS</span><span>${esc(carry)}</span></div>
-    <div class="detail-row"><span class="label">WORK</span><span>${outcomes}</span></div>`;
+    <div class="status-chips" aria-label="Current-turn status">
+      <span class="chip ${alertChipClass}" title="Sensor event kind Blue can receive this turn"><b>Sensor</b> ${esc(alertChipText)}</span>
+      <span class="chip blue-act" title="BlueDecision recorded for this turn"><b>Blue</b> ${esc(frame.blue_kind)} ${esc(label(frame.blue_target))}</span>
+      ${carryChip}
+      ${unnecessary}
+    </div>
+    <div class="metric-blocks">
+      <div class="metric-block turn">
+        <h3>This turn</h3>
+        <div class="metric-line"><span class="tip" title="Attempted legitimate requests on this recorded turn only">Work attempted</span><strong>${attemptedThisTurn}</strong></div>
+        <div class="metric-line"><span class="tip" title="Succeeded on this turn">Success</span><strong>${successThisTurn}</strong></div>
+        <div class="metric-line"><span class="tip" title="Failed solely due to Blue restriction/block this turn">Blue-only loss</span><strong>${blueDelta}</strong></div>
+        <div class="metric-line"><span class="tip" title="Failed solely due to genuine compromise this turn">Red-only loss</span><strong>${redDelta}</strong></div>
+        <div class="metric-line"><span class="tip" title="Both Blue restriction and Red compromise could apply this turn">Overlap</span><strong>${overlapThisTurn}</strong></div>
+        <p class="metric-note">Turn deltas use cumulative fields in the recorded trace. Overlap is counted from this turn’s work events.</p>
+      </div>
+      <div class="metric-block episode">
+        <h3>Episode totals</h3>
+        <div class="metric-line"><span class="tip" title="Cumulative Blue-only losses through the current turn / attempts so far">Blue loss so far</span><strong>${frame.blue_lost_work_cum} / ${attemptedSoFar}</strong></div>
+        <div class="metric-line"><span class="tip" title="Full-episode Blue-only lost work from Python EpisodeMetrics">Blue loss (full)</span><strong>${m.blue_lost_work}</strong></div>
+        <div class="metric-line"><span class="tip" title="Full-episode Red-only lost work">Red loss (full)</span><strong>${m.red_lost_work}</strong></div>
+        <div class="metric-line"><span class="tip" title="Full-episode overlapping failures">Overlap (full)</span><strong>${m.overlap_work}</strong></div>
+        <div class="metric-line"><span class="tip" title="Defined only when genuine attack attempts occurred">Containment</span><strong>${esc(formatContainment(m))}</strong></div>
+        <p class="metric-note">Full totals are researcher metrics from the Python run. Containment stays undefined when attack_attempts = 0.</p>
+      </div>
+    </div>
+    <div class="detail-row"><span class="label">Red did</span><span><b>${esc(frame.red_kind.toUpperCase())}</b> ${esc(label(frame.red_target))} <em>(ground truth · not Blue’s observation)</em></span></div>
+    <div class="detail-row"><span class="label">Blue saw</span><span>${blueSaw}</span></div>
+    <div class="detail-row"><span class="label">Blue did</span><span><b>${esc(frame.blue_kind.toUpperCase())}</b> ${esc(label(frame.blue_target))}${frame.intervention_unnecessary ? ' <em>· no attack to contain on this resource</em>' : ''}</span></div>
+    <div class="detail-row"><span class="label">Follow-up</span><span>${esc(followup)}</span></div>
+    <div class="detail-row"><span class="label">Restrictions</span><span>${esc(carry)}</span></div>
+    <div class="detail-row"><span class="label">Work</span><span class="work-list">${outcomes}</span></div>`;
 }
 
 function render() {
   if (!replay) return;
   $("seek").value = turn;
-  $("turn-indicator").textContent = `TURN ${String(turn+1).padStart(2,"0")} / ${replay.runs.staged.turns.length}`;
+  $("turn-indicator").textContent = `TURN ${String(turn+1).padStart(2,"0")} / ${String(replay.runs.staged.turns.length).padStart(2,"0")}`;
   const frame = replay.runs[$("policy-a").value].turns[turn];
   $("event-indicator").textContent = `${frame.red_kind.toUpperCase()} → ${frame.blue_kind.toUpperCase()}`;
   renderPanel("a"); renderPanel("b");
@@ -124,9 +187,11 @@ $("file-picker").addEventListener("change",async event => {
   catch(error){showMessage(error.message,true);}
 });
 document.addEventListener("keydown",event => {
-  if(["SELECT","INPUT","BUTTON"].includes(document.activeElement.tagName)) return;
-  if(event.key === "ArrowRight") $("next").click();
-  if(event.key === "ArrowLeft") $("previous").click();
+  // Avoid stealing keys from focused controls; Space still activates focused buttons natively.
+  if(["SELECT","INPUT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName)) return;
+  if(document.activeElement?.isContentEditable) return;
+  if(event.key === "ArrowRight") { event.preventDefault(); $("next").click(); }
+  if(event.key === "ArrowLeft") { event.preventDefault(); $("previous").click(); }
   if(event.key === " "){event.preventDefault();play();}
 });
 

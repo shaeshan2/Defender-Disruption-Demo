@@ -8,42 +8,163 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#control-panel">Skip to playback controls</a>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-icon">◈</span><span>DEFENSE / DISRUPTION<br><small>EPISODE REPLAY</small></span></div>
-      <div class="top-actions"><span class="tag">SYNTHETIC SIMULATION</span><label class="upload">OPEN REPLAY JSON<input id="file-picker" type="file" accept=".json,application/json"></label></div>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">◈</span><span>DEFENSE / DISRUPTION<br><small>EPISODE REPLAY</small></span></div>
+      <div class="top-actions">
+        <span class="tag tag-research" title="Full ground truth is shown for explanation only. Red and Blue never receive this view during the episode.">RESEARCHER VIEW</span>
+        <span class="tag" title="Browser player for recorded Python outcomes. No live reinforcement learning runs here.">RECORDED SYNTHETIC SIMULATION</span>
+        <a class="repo-link" href="https://github.com/shaeshan2/Defender-Disruption-Demo" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <label class="upload">OPEN REPLAY JSON<input id="file-picker" type="file" accept=".json,application/json"></label>
+      </div>
     </header>
 
     <section class="intro">
-      <div><p class="eyebrow">AUTONOMOUS CYBER DEFENSE · RESEARCHER VIEW</p><h1>Watch a defensive decision unfold.</h1><p class="lead">Follow Red’s signal through the operations floor, watch Blue respond, and see whether Alice and Bob can finish their work.</p></div>
-      <div class="run-meta"><span id="mode-label">LOADING REPLAY</span><strong id="run-label">—</strong><span id="comparison-note">Recorded outcomes from the Python simulation</span></div>
+      <div>
+        <p class="eyebrow">AUTONOMOUS CYBER DEFENSE · RESEARCHER VIEW</p>
+        <h1>Watch a defensive decision unfold.</h1>
+        <p class="lead">Follow Red’s recorded action through the operations floor, watch Blue respond from imperfect evidence, and see whether Alice and Bob can finish their work. This page plays exported Python outcomes — it does not train agents in the browser.</p>
+      </div>
+      <div class="run-meta" aria-live="polite">
+        <span id="mode-label">LOADING REPLAY</span>
+        <strong id="run-label">—</strong>
+        <span id="comparison-note">Recorded outcomes from the Python simulation</span>
+        <span class="view-badges">
+          <span class="pill">Researcher-facing ground truth</span>
+          <span class="pill">Not agent observations</span>
+        </span>
+      </div>
     </section>
 
-    <section class="control-panel" aria-label="Replay controls">
-      <div class="transport">
-        <button id="restart" title="Restart" aria-label="Restart">↺</button>
-        <button id="previous" title="Previous turn" aria-label="Previous turn">‹</button>
-        <button id="play" class="primary" aria-label="Play">▶ PLAY</button>
-        <button id="next" title="Next turn" aria-label="Next turn">›</button>
-        <label class="speed-label">SPEED <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+    <details class="help-panel">
+      <summary>How to use this simulation</summary>
+      <div class="help-grid">
+        <div>
+          <h2>Playback</h2>
+          <ul>
+            <li><kbd>Space</kbd> play / pause · <kbd>←</kbd> / <kbd>→</kbd> step turns</li>
+            <li>Scrub the timeline to jump; both Blue panes stay synchronized</li>
+            <li>Choose any two of Immediate, Gather, and Staged with the A / B dropdowns</li>
+            <li>Load another export with <strong>OPEN REPLAY JSON</strong> (for example the Stage 6 genuine-attack replay)</li>
+          </ul>
+        </div>
+        <div>
+          <h2>What you are seeing</h2>
+          <ul>
+            <li>Left/right floors show the <em>same</em> recorded seed under different fixed Blue policies</li>
+            <li>Red’s actual action/target is ground truth; Blue only sees imperfect sensor evidence</li>
+            <li>Quiet turns show <strong>No new alert</strong>; follow-ups are separate from new alerts</li>
+            <li>Work failures are labelled Blue-only, Red-only, or overlapping — never merged</li>
+            <li>Containment is undefined when the episode has no genuine attack attempts</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Scientific reminder</h2>
+          <ul>
+            <li>Illustrative recorded episode — not an aggregate study result</li>
+            <li>Provocation creates noisy alerts without direct compromise</li>
+            <li>Genuine-attack schedules can produce compromise; do not conflate the two</li>
+            <li>Private work-loss totals are researcher metrics, not Red’s training signal</li>
+          </ul>
+        </div>
       </div>
-      <div class="scrubber"><span id="turn-indicator">TURN — / —</span><input id="seek" type="range" min="0" max="24" value="0" aria-label="Seek turn"><span id="event-indicator">—</span></div>
+    </details>
+
+    <section class="roles" aria-label="Cast of the operations floor">
+      <article class="role-card role-red">
+        <h2>Red</h2>
+        <p>Adversarial agent (scripted baseline or tabular Q-learning). Sees only partial <code>RedObservation</code>: own action, target, visible access effect, own attack progress, phase. Never sees Blue risk scores or private work-loss metrics.</p>
+      </article>
+      <article class="role-card role-blue">
+        <h2>Blue</h2>
+        <p>Fixed autonomous defender (Immediate, Gather, or Staged). Receives imperfect <code>Evidence</code> only — severity, corroboration, alert kind, optional delayed follow-up. Never sees true activity kind or attack-progress state.</p>
+      </article>
+      <article class="role-card role-green">
+        <h2>Alice</h2>
+        <p>Legitimate employee. May attempt a LOCAL task (own account) or SHARED task (own account + shared service) each turn. Work success/failure is researcher-visible cause accounting.</p>
+      </article>
+      <article class="role-card role-green">
+        <h2>Bob</h2>
+        <p>Second legitimate employee with the same LOCAL / SHARED task model as Alice. Blue restrictions or Red compromise on required resources can stop work.</p>
+      </article>
+      <article class="role-card role-green">
+        <h2>Shared service</h2>
+        <p>Common dependency for SHARED tasks. May be targeted by Red or restricted/blocked by Blue. LOCAL tasks do not require it.</p>
+      </article>
+    </section>
+
+    <section id="control-panel" class="control-panel" aria-label="Replay controls">
+      <div class="transport" role="group" aria-label="Transport">
+        <button type="button" id="restart" title="Restart (turn 1)" aria-label="Restart">↺</button>
+        <button type="button" id="previous" title="Previous turn (←)" aria-label="Previous turn">‹</button>
+        <button type="button" id="play" class="primary" aria-label="Play">▶ PLAY</button>
+        <button type="button" id="next" title="Next turn (→)" aria-label="Next turn">›</button>
+        <label class="speed-label">SPEED
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </div>
+      <div class="scrubber">
+        <span id="turn-indicator">TURN — / —</span>
+        <input id="seek" type="range" min="0" max="24" value="0" aria-label="Seek turn">
+        <span id="event-indicator">—</span>
+      </div>
     </section>
 
     <p id="message" class="message" role="status">Loading the default replay…</p>
+
     <div class="comparison">
       <section class="policy-card" aria-label="Left Blue policy">
-        <div class="card-title"><span class="eyebrow">A / BLUE POLICY</span><select id="policy-a" aria-label="Left policy"><option value="immediate">Immediate block</option><option value="gather">Gather evidence</option><option value="staged">Staged response</option></select></div>
+        <div class="card-title">
+          <span class="eyebrow">A / BLUE POLICY</span>
+          <select id="policy-a" aria-label="Left Blue policy">
+            <option value="immediate">Immediate block</option>
+            <option value="gather">Gather evidence</option>
+            <option value="staged">Staged response</option>
+          </select>
+        </div>
         <div id="scene-a" class="scene"></div>
         <div id="details-a" class="details"></div>
       </section>
       <section class="policy-card" aria-label="Right Blue policy">
-        <div class="card-title"><span class="eyebrow">B / BLUE POLICY</span><select id="policy-b" aria-label="Right policy"><option value="gather" selected>Gather evidence</option><option value="immediate">Immediate block</option><option value="staged">Staged response</option></select></div>
+        <div class="card-title">
+          <span class="eyebrow">B / BLUE POLICY</span>
+          <select id="policy-b" aria-label="Right Blue policy">
+            <option value="gather" selected>Gather evidence</option>
+            <option value="immediate">Immediate block</option>
+            <option value="staged">Staged response</option>
+          </select>
+        </div>
         <div id="scene-b" class="scene"></div>
         <div id="details-b" class="details"></div>
       </section>
     </div>
-    <footer><div><span class="legend-dot normal"></span>NORMAL <span class="legend-dot degraded"></span>DEGRADED <span class="legend-dot blocked"></span>BLOCKED</div><span>Ground truth and work outcomes are shown to the researcher, not to Red or Blue.</span></footer>
+
+    <details class="glossary">
+      <summary>Metric glossary (expand)</summary>
+      <dl>
+        <div><dt>Blue-only loss</dt><dd>Legitimate work that failed solely because an active Blue restriction or block applied.</dd></div>
+        <div><dt>Red-only loss</dt><dd>Legitimate work that failed solely because a genuine compromise affected required resources.</dd></div>
+        <div><dt>Overlap</dt><dd>Work that could be disrupted by both Blue restriction and Red compromise in the same turn; counted separately, not double-counted in either alone.</dd></div>
+        <div><dt>Containment</dt><dd>Defined only when genuine attack attempts occurred: whether the episode recorded no compromise event. Undefined for provocation-only / no-attack episodes.</dd></div>
+        <div><dt>Unnecessary intervention</dt><dd>Operational label when Blue restricts or blocks a resource with no genuine attack against it and no foothold already active there.</dd></div>
+        <div><dt>This turn vs episode</dt><dd>Turn panels show the current recorded frame (and deltas since the previous turn). Episode totals come from the full Python metrics object for that Blue run.</dd></div>
+      </dl>
+    </details>
+
+    <footer>
+      <div>
+        <span class="legend-dot normal"></span>NORMAL
+        <span class="legend-dot degraded"></span>DEGRADED
+        <span class="legend-dot blocked"></span>BLOCKED
+      </div>
+      <span>Ground truth and work outcomes are shown to the researcher, not to Red or Blue. Keyboard: Space · ← · →</span>
+    </footer>
   </main>
 </body>
 </html>
