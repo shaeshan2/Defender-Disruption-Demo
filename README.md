@@ -1,4 +1,6 @@
-# Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption
+# Attacker-Induced Defensive Disruption
+
+### Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption
 
 **CPU-only Python simulation of autonomous cyber defense under imperfect alerts**
 
@@ -7,12 +9,15 @@
 [![CPU only](https://img.shields.io/badge/Compute-CPU%20only-495057)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Tests-unittest-2B8A3E)](tests/)
 [![Status](https://img.shields.io/badge/Status-synthetic%20simulator-C92A2A)](AGENTS.md)
+[![Live demo](https://img.shields.io/badge/Live%20demo-Vercel-000000?logo=vercel&logoColor=white)](https://defender-disruption-demo-viewer.vercel.app/)
 
-> **Research status.** This repository implements a reproducible, corporate-inspired *simulation* for Section 6 of the manuscript *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption*. It is **not** a live network product, malware toolkit, or validated enterprise SOC evaluation. Thresholds, telemetry noise, and workloads are synthetic. Reported numbers describe simulator behaviour under fixed seeds; they are **not** real-world effectiveness estimates.
+**[Live Interactive Demo →](https://defender-disruption-demo-viewer.vercel.app/)** · [Research methodology](docs/RESEARCH_METHODOLOGY.md) · [v2 experimental findings](outputs/blue_policy_v2/section7_discussion_package.md) · [Reproducibility / seeds](outputs/blue_policy_v2/stage6_reproducibility.md)
 
-For recruiters and hiring managers: this project shows end-to-end research engineering — information-partitioned multi-agent simulation, tabular Q-learning, fixed autonomous defender policies, fair matched-seed evaluation, bootstrap uncertainty reporting, unit tests, and a browser replay that visualizes *recorded* Python outcomes.
+> **Research status.** This repository implements a reproducible, corporate-inspired *simulation* for Section 6 of the manuscript *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption*. It is **not** a live network product, malware toolkit, or validated enterprise SOC evaluation. Thresholds, telemetry noise, and workloads are synthetic. Reported numbers describe simulator behaviour under fixed seeds; they are **not** real-world effectiveness estimates. The public viewer plays **recorded Python outcomes** — it does not train agents or run live reinforcement learning in the browser.
 
-For researchers: scientific invariants, seed bands, work-loss accounting, calibration gaps, and experiment artifacts are documented below and in [`docs/RESEARCH_METHODOLOGY.md`](docs/RESEARCH_METHODOLOGY.md), [`outputs/blue_policy_v2/stage6_reproducibility.md`](outputs/blue_policy_v2/stage6_reproducibility.md), and [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
+Scientific invariants, seed bands, work-loss accounting, calibration gaps, and experiment artifacts are documented below and in [`docs/RESEARCH_METHODOLOGY.md`](docs/RESEARCH_METHODOLOGY.md), [`outputs/blue_policy_v2/stage6_reproducibility.md`](outputs/blue_policy_v2/stage6_reproducibility.md), and [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
+
+![Researcher replay viewer with dual Blue-policy comparison panes](assets/screenshots/dashboard.png)
 
 ---
 
@@ -49,32 +54,39 @@ Work failures are partitioned — never collapsed into a single “lost request�
 
 ## Interactive demo
 
-The browser viewer is an animated researcher replay. It **does not train agents in the browser** and **does not re-run reinforcement learning**. It loads JSON episode logs exported from the Python simulator and plays those recorded turns side by side for Immediate, Gather, and Staged Blue policies.
+**[Open the live demo](https://defender-disruption-demo-viewer.vercel.app/)** — public Vercel deployment of [`viewer/`](viewer/).
 
-```bash
-python3 -m http.server 8000
-```
+The browser viewer is an animated researcher replay of **exported Python episode logs**. It **does not train agents in the browser** and **does not run live reinforcement learning**. Two synchronized panes let you compare **any two of the three fixed Blue policies** (Immediate, Gather, Staged) on the same recorded seed; each pane keeps an independent policy dropdown.
 
-Then open:
+[![Interactive simulation walkthrough](assets/gifs/demo.gif)](https://defender-disruption-demo-viewer.vercel.app/)
 
-- Provocation illustration (default): [http://localhost:8000/viewer/](http://localhost:8000/viewer/)
-- Genuine-attack illustration: use **OPEN REPLAY JSON** and select [`outputs/blue_policy_v2/replay_genuine_seed70456.json`](outputs/blue_policy_v2/replay_genuine_seed70456.json)
+### Built-in research scenarios
 
-Stage 6 illustration seeds were locked **before** inspecting outcomes ([`stage6_illustration_seeds.json`](outputs/blue_policy_v2/stage6_illustration_seeds.json)):
+Locked Stage 6 illustration seeds (chosen **before** inspecting outcomes; catalog [`viewer/replays/manifest.json`](viewer/replays/manifest.json), seeds [`stage6_illustration_seeds.json`](outputs/blue_policy_v2/stage6_illustration_seeds.json)). Each option is one **illustrative recorded episode**, not an aggregate experimental result:
 
-| Case | Seed | Target | Quality | Replay file |
+| Scenario | Seed | Target | Quality | Built-in replay |
 |---|---:|---|---|---|
-| Misleading-alert provocation (no genuine compromise schedule) | `70123` | `shared_service` | `medium` | [`replay_provocation_seed70123.json`](outputs/blue_policy_v2/replay_provocation_seed70123.json) |
-| Genuine simulated attack | `70456` | `shared_service` | `medium` | [`replay_genuine_seed70456.json`](outputs/blue_policy_v2/replay_genuine_seed70456.json) |
+| Misleading-alert provocation (default; no genuine compromise schedule) | `70123` | `shared_service` | `medium` | [`viewer/replays/replay_provocation_seed70123.json`](viewer/replays/replay_provocation_seed70123.json) |
+| Genuine simulated attack | `70456` | `shared_service` | `medium` | [`viewer/replays/replay_genuine_seed70456.json`](viewer/replays/replay_genuine_seed70456.json) |
 
-Viewer behaviour (implemented in [`viewer/`](viewer/)):
+Viewer behaviour:
 
-- Same scripted Red schedule and matched initial evidence across the three Blue panes
+- Same scripted Red schedule and matched initial evidence across the compared Blue panes
+- Independent A / B dropdowns over all three Blue policies
 - Red’s actual action/target shown separately from imperfect evidence Blue sees
 - Quiet turns labelled **No new alert**; follow-ups shown separately from new alerts
 - Carry-over restrictions, LOCAL/SHARED task labels, dependencies, and Blue / Red / overlap failure causes
 
-If a local server is unavailable, open [`viewer/index.html`](viewer/index.html) and choose a replay JSON via **OPEN REPLAY JSON**.
+### Local viewer and manual JSON upload
+
+```bash
+cd viewer
+python3 -m http.server 8000
+```
+
+Open [http://localhost:8000/](http://localhost:8000/) (serve `viewer/` as the web root so relative `replays/` paths resolve). From the repository root you can instead run `python3 -m http.server 8000` and open [http://localhost:8000/viewer/](http://localhost:8000/viewer/).
+
+Use **OPEN REPLAY JSON** to load another export locally in the browser (parsed on-device only; not uploaded to an external service). Matching Stage 6 sources also remain under [`outputs/blue_policy_v2/`](outputs/blue_policy_v2/).
 
 ---
 
@@ -293,7 +305,12 @@ Presentation notes for meetings: [`PROFESSOR_MEETING_GUIDE.md`](PROFESSOR_MEETIN
 ├── blue_policy_protocol.py / red_comparison_protocol.py
 ├── configs/blue_calibration.json          # legacy pilot calibration
 ├── tests/                                 # unittest suite
-├── viewer/                                # recorded-episode replay UI
+├── viewer/                                # recorded-episode replay UI (Vercel web root)
+│   └── replays/                           # built-in Stage 6 illustration JSON + manifest
+├── assets/
+│   ├── diagrams/system-architecture.svg
+│   ├── screenshots/                       # README stills
+│   └── gifs/demo.gif                      # README animation (demo.mov gitignored)
 ├── outputs/
 │   ├── results_summary.md                 # legacy descriptive pilot
 │   └── blue_policy_v2/                    # Stages 3–6 artifacts (preferred)
@@ -339,6 +356,7 @@ Presentation notes for meetings: [`PROFESSOR_MEETING_GUIDE.md`](PROFESSOR_MEETIN
 4. Reproducibility and seed documentation: [`outputs/blue_policy_v2/stage6_reproducibility.md`](outputs/blue_policy_v2/stage6_reproducibility.md).
 5. Synthetic findings package for discussion drafting: [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
 6. Provenance / integration notes: [`IMPORT_SOURCE.md`](IMPORT_SOURCE.md) (links to related GitHub repositories used as import sources; not a claim of peer-reviewed publication).
+7. Public recorded-episode viewer: [https://defender-disruption-demo-viewer.vercel.app/](https://defender-disruption-demo-viewer.vercel.app/) (illustrative replays only; not live RL).
 
 ---
 
