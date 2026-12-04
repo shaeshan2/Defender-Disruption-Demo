@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_researcher_replay_catalog",
+  "note": "Built-in Stage 6 locked-seed illustration episodes for the browser viewer. Each file is one recorded Python episode, not an aggregate experimental result. Seeds were fixed before outcome inspection.",
+  "default_scenario_id": "provocation",
+  "source": {
+    "locked_seeds_doc": "outputs/blue_policy_v2/stage6_illustration_seeds.json",
+    "export_script": "export_stage6_replays.py"
+  },
+  "scenarios": [
+    {
+      "id": "provocation",
+      "title": "Misleading-alert provocation",
+      "short_label": "Provocation",
+      "case": "provocation",
+      "evaluation_seed": 70123,
+      "target": "shared_service",
+      "quality": "medium",
+      "red_mode": "scripted-provocation-shared_service",
+      "file": "replay_provocation_seed70123.json",
+      "seed_locked_before_outcome_inspection": true,
+      "explanation": "Scripted Red repeatedly provokes the shared service. Provocation creates imperfect alerts but no direct compromise. Containment is undefined because there are no genuine attack attempts. Use this episode to compare how Immediate, Gather, and Staged respond to misleading alerts under matched workloads."
+    },
+    {
+      "id": "genuine",
+      "title": "Genuine simulated attack",
+      "short_label": "Genuine attack",
+      "case": "genuine",
+      "evaluation_seed": 70456,
+      "target": "shared_service",
+      "quality": "medium",
+      "red_mode": "scripted-genuine-shared_service",
+      "file": "replay_genuine_seed70456.json",
+      "seed_locked_before_outcome_inspection": true,
+      "explanation": "Scripted Red attempts a genuine simulated attack on the shared service. Compromise is possible; containment is defined for this episode family. Do not conflate this schedule with provocation-only misleading alerts. Work losses remain partitioned into Blue-only, Red-only, and overlap."
+    }
+  ]
+}

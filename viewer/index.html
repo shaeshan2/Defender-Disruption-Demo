@@ -46,7 +46,8 @@
             <li><kbd>Space</kbd> play / pause · <kbd>←</kbd> / <kbd>→</kbd> step turns</li>
             <li>Scrub the timeline to jump; both Blue panes stay synchronized</li>
             <li>Choose any two of Immediate, Gather, and Staged with the A / B dropdowns</li>
-            <li>Load another export with <strong>OPEN REPLAY JSON</strong> (for example the Stage 6 genuine-attack replay)</li>
+            <li>Use the <strong>research scenario</strong> selector to switch between locked Stage 6 illustrations</li>
+            <li>Or load another export locally with <strong>OPEN REPLAY JSON</strong> (never uploaded off-device)</li>
           </ul>
         </div>
         <div>
@@ -94,6 +95,27 @@
       </article>
     </section>
 
+    <section id="scenario-panel" class="scenario-panel" aria-label="Research scenario selection">
+      <div class="scenario-heading">
+        <p class="eyebrow">RESEARCH SCENARIOS · LOCKED STAGE 6 SEEDS</p>
+        <p class="scenario-disclaimer">Each built-in option is one <strong>illustrative recorded episode</strong> from the Python simulator — not an aggregate experimental result.</p>
+      </div>
+      <div id="scenario-buttons" class="scenario-buttons" role="radiogroup" aria-label="Built-in research scenarios">
+        <!-- Populated from replays/manifest.json -->
+      </div>
+      <div id="scenario-meta" class="scenario-meta" aria-live="polite">
+        <div class="scenario-meta-grid">
+          <div><span class="meta-k">Scenario</span><span id="scenario-title" class="meta-v">Loading…</span></div>
+          <div><span class="meta-k">Seed</span><span id="scenario-seed" class="meta-v">—</span></div>
+          <div><span class="meta-k">Target</span><span id="scenario-target" class="meta-v">—</span></div>
+          <div><span class="meta-k">Evidence</span><span id="scenario-quality" class="meta-v">—</span></div>
+          <div><span class="meta-k">Red mode</span><span id="scenario-red" class="meta-v">—</span></div>
+          <div><span class="meta-k">Source</span><span id="scenario-file" class="meta-v">—</span></div>
+        </div>
+        <p id="scenario-explain" class="scenario-explain">Loading built-in scenario catalog…</p>
+      </div>
+    </section>
+
     <section id="control-panel" class="control-panel" aria-label="Replay controls">
       <div class="transport" role="group" aria-label="Transport">
         <button type="button" id="restart" title="Restart (turn 1)" aria-label="Restart">↺</button>
@@ -116,7 +138,7 @@
       </div>
     </section>
 
-    <p id="message" class="message" role="status">Loading the default replay…</p>
+    <p id="message" class="message" role="status">Loading the default research scenario…</p>
 
     <div class="comparison">
       <section class="policy-card" aria-label="Left Blue policy">

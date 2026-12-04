@@ -2,13 +2,21 @@
 const $ = (id) => document.getElementById(id);
 const names = {alice: "ALICE", bob: "BOB", shared_service: "SHARED SERVICE", none: "NONE"};
 const policies = {immediate: "IMMEDIATE BLOCK", gather: "GATHER EVIDENCE", staged: "STAGED RESPONSE"};
+const REPLAY_ROOT = "replays/";
 let replay = null;
 let turn = 0;
 let timer = null;
+let catalog = null;
+let activeScenarioId = null;
+let loadToken = 0;
 
 const esc = (value) => String(value ?? "—").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c]);
 const label = (target) => names[target] || String(target).toUpperCase().replaceAll("_", " ");
+const textOrDash = (value) => {
+  const text = String(value ?? "").trim();
+  return text || "—";
+};
 
 function showMessage(message, error=false) {
   $("message").textContent = message;
@@ -39,18 +47,160 @@ function cumDelta(frames, index, key) {
   return current - previous;
 }
 
-function load(data) {
-  validate(data);
-  pause(); replay = data; turn = 0;
-  $("seek").max = data.runs.staged.turns.length - 1;
-  $("mode-label").textContent = String(data.metadata.red_mode || "").replaceAll("-", " ").toUpperCase();
+function setScenarioSelection(scenarioId) {
+  activeScenarioId = scenarioId;
+  document.querySelectorAll(".scenario-btn").forEach(button => {
+    const selected = button.dataset.scenarioId === scenarioId;
+    button.setAttribute("aria-checked", selected ? "true" : "false");
+  });
+}
+
+function fillScenarioMeta(fields) {
+  // Always use textContent so uploaded / catalog metadata cannot inject HTML.
+  $("scenario-title").textContent = textOrDash(fields.title);
+  $("scenario-seed").textContent = textOrDash(fields.seed);
+  $("scenario-target").textContent = textOrDash(fields.target);
+  $("scenario-quality").textContent = textOrDash(fields.quality);
+  $("scenario-red").textContent = textOrDash(fields.redMode);
+  $("scenario-file").textContent = textOrDash(fields.file);
+  $("scenario-explain").textContent = textOrDash(fields.explanation);
+}
+
+function updateHeaderFromReplay(data, sourceNote) {
+  $("mode-label").textContent = String(data.metadata.red_mode || "").replaceAll("-", " ").toUpperCase() || "RECORDED REPLAY";
   const caseLabel = data.metadata.case ? `${String(data.metadata.case).toUpperCase()} · ` : "";
   $("run-label").textContent =
-    `${caseLabel}${String(data.metadata.quality || "").toUpperCase()} EVIDENCE  ·  SEED ${data.metadata.evaluation_seed}`;
+    `${caseLabel}${String(data.metadata.quality || "").toUpperCase()} EVIDENCE  ·  SEED ${data.metadata.evaluation_seed ?? "—"}`;
   $("comparison-note").textContent = data.metadata.comparison_note ||
     "Recorded outcomes from the Python simulation";
-  showMessage("Researcher view · recorded synthetic simulation · illustrative episode from Python exports, not an aggregate result");
+  showMessage(sourceNote ||
+    "Researcher view · recorded synthetic simulation · illustrative episode, not an aggregate experimental result");
+}
+
+function load(data, options = {}) {
+  validate(data);
+  const preservedA = $("policy-a").value;
+  const preservedB = $("policy-b").value;
+  pause();
+  replay = data;
+  turn = 0;
+  $("seek").max = data.runs.staged.turns.length - 1;
+  // Preserve selected Blue policies across scenario switches when still valid.
+  if (Object.prototype.hasOwnProperty.call(policies, preservedA)) $("policy-a").value = preservedA;
+  if (Object.prototype.hasOwnProperty.call(policies, preservedB)) $("policy-b").value = preservedB;
+  updateHeaderFromReplay(data, options.sourceNote);
+  if (options.scenario) {
+    setScenarioSelection(options.scenario.id);
+    fillScenarioMeta({
+      title: options.scenario.title,
+      seed: options.scenario.evaluation_seed,
+      target: options.scenario.target,
+      quality: options.scenario.quality,
+      redMode: String(options.scenario.red_mode || "").replaceAll("-", " "),
+      file: `${REPLAY_ROOT}${options.scenario.file}`,
+      explanation: `${options.scenario.explanation} Illustrative recorded episode only — not an aggregate experimental result.`,
+    });
+  } else if (options.customUpload) {
+    setScenarioSelection(null);
+    fillScenarioMeta({
+      title: "Local upload (manual JSON)",
+      seed: data.metadata.evaluation_seed,
+      target: data.metadata.target || "—",
+      quality: data.metadata.quality,
+      redMode: String(data.metadata.red_mode || "").replaceAll("-", " "),
+      file: options.fileName || "local file",
+      explanation: "Loaded locally in this browser only. Uploaded JSON is not sent to any external service. Treat this as an illustrative recorded episode unless you independently verified the file.",
+    });
+  }
   render();
+}
+
+function renderScenarioButtons(scenarios) {
+  const host = $("scenario-buttons");
+  host.replaceChildren();
+  for (const scenario of scenarios) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `scenario-btn ${String(scenario.case || scenario.id).replace(/[^a-z0-9_-]/gi, "")}`;
+    button.dataset.scenarioId = scenario.id;
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", "false");
+    button.setAttribute("aria-label", scenario.title);
+
+    const title = document.createElement("span");
+    title.className = "scenario-btn-title";
+    title.textContent = scenario.short_label || scenario.title;
+
+    const meta = document.createElement("span");
+    meta.className = "scenario-btn-meta";
+    meta.textContent = `Seed ${scenario.evaluation_seed} · ${String(scenario.target || "").replaceAll("_", " ")} · ${scenario.quality} evidence`;
+
+    const tag = document.createElement("span");
+    tag.className = "scenario-btn-tag";
+    tag.textContent = "Illustrative recorded episode";
+
+    button.append(title, meta, tag);
+    button.addEventListener("click", () => selectScenario(scenario.id));
+    host.append(button);
+  }
+}
+
+async function selectScenario(scenarioId) {
+  if (!catalog) return;
+  const scenario = catalog.scenarios.find(item => item.id === scenarioId);
+  if (!scenario) {
+    showMessage(`Unknown scenario id: ${scenarioId}`, true);
+    return;
+  }
+  if (activeScenarioId === scenarioId && replay) return;
+
+  const token = ++loadToken;
+  const panel = $("scenario-panel");
+  panel.classList.add("loading");
+  document.querySelectorAll(".scenario-btn").forEach(button => { button.disabled = true; });
+  pause();
+  showMessage(`Loading research scenario: ${scenario.title}…`);
+
+  try {
+    const response = await fetch(`${REPLAY_ROOT}${scenario.file}`);
+    if (!response.ok) throw new Error(`Could not load ${REPLAY_ROOT}${scenario.file} (${response.status})`);
+    const data = await response.json();
+    if (token !== loadToken) return;
+    // Soft-check locked Stage 6 metadata against the actual replay file.
+    if (Number(data.metadata?.evaluation_seed) !== Number(scenario.evaluation_seed)) {
+      throw new Error(`Replay seed mismatch for ${scenario.id}: expected ${scenario.evaluation_seed}`);
+    }
+    if (data.metadata?.case && data.metadata.case !== scenario.case) {
+      throw new Error(`Replay case mismatch for ${scenario.id}: expected ${scenario.case}`);
+    }
+    load(data, {
+      scenario,
+      sourceNote: `Researcher view · ${scenario.title} · seed ${scenario.evaluation_seed} · illustrative recorded episode, not an aggregate experimental result`,
+    });
+  } catch (error) {
+    if (token !== loadToken) return;
+    showMessage(error.message || String(error), true);
+  } finally {
+    if (token === loadToken) {
+      panel.classList.remove("loading");
+      document.querySelectorAll(".scenario-btn").forEach(button => { button.disabled = false; });
+    }
+  }
+}
+
+async function bootBuiltInScenarios() {
+  showMessage("Loading built-in research scenario catalog…");
+  const response = await fetch(`${REPLAY_ROOT}manifest.json`);
+  if (!response.ok) throw new Error("Could not load replays/manifest.json. Serve the viewer/ directory over HTTP.");
+  const data = await response.json();
+  if (!data || data.kind !== "synthetic_researcher_replay_catalog" || !Array.isArray(data.scenarios)) {
+    throw new Error("Invalid replay catalog manifest.");
+  }
+  catalog = data;
+  renderScenarioButtons(data.scenarios);
+  const defaultId = data.default_scenario_id || data.scenarios[0]?.id;
+  if (!defaultId) throw new Error("Replay catalog has no scenarios.");
+  await selectScenario(defaultId);
 }
 
 function renderPanel(side) {
@@ -182,9 +332,24 @@ $("seek").addEventListener("input",event => {pause();turn=Number(event.target.va
 $("speed").addEventListener("change",() => {if(timer){pause();play();}});
 $("policy-a").addEventListener("change",render);
 $("policy-b").addEventListener("change",render);
-$("file-picker").addEventListener("change",async event => {
-  try {if(event.target.files[0]) load(JSON.parse(await event.target.files[0].text()));}
-  catch(error){showMessage(error.message,true);}
+$("file-picker").addEventListener("change", async event => {
+  // Local-only parse: the selected file never leaves this browser session.
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    pause();
+    showMessage(`Reading local replay file: ${file.name}…`);
+    const data = JSON.parse(await file.text());
+    load(data, {
+      customUpload: true,
+      fileName: file.name,
+      sourceNote: `Local upload · ${file.name} · illustrative recorded episode parsed in-browser only (not sent externally)`,
+    });
+  } catch (error) {
+    showMessage(error.message || String(error), true);
+  } finally {
+    event.target.value = "";
+  }
 });
 document.addEventListener("keydown",event => {
   // Avoid stealing keys from focused controls; Space still activates focused buttons natively.
@@ -195,10 +360,7 @@ document.addEventListener("keydown",event => {
   if(event.key === " "){event.preventDefault();play();}
 });
 
-fetch("replay.json").then(response => {
-  if(!response.ok) throw new Error("No default replay found. Export one, or choose OPEN REPLAY JSON above.");
-  return response.json();
-}).then(load).catch(error => showMessage(error.message,true));
+bootBuiltInScenarios().catch(error => showMessage(error.message || String(error), true));
 
 /* Visual-only replay: every decision, state, and work outcome comes from Python. */
 const scenePlaces = {red:[11,53],blue:[50,26],alice:[30,62],bob:[67,62],shared_service:[87,47]};
