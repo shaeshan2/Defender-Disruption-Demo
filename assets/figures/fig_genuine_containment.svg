@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+<title id="title">Genuine-attack containment across Blue policies</title>
+<desc id="desc">Bar chart of genuine-attack containment per 100 attack episodes.</desc>
+<rect width="100%" height="100%" fill="#f7f7f4"/>
+<text x="360.0" y="28" text-anchor="middle" font-size="16" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#222">Figure 2. Genuine-attack containment (synthetic)</text>
+<text x="360.0" y="48" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">Scripted genuine attacks · contained episodes / 100 attack episodes</text>
+<line x1="70" y1="70" x2="70" y2="340" stroke="#666" stroke-width="1"/>
+<line x1="70" y1="340" x2="680" y2="340" stroke="#666" stroke-width="1"/>
+<line x1="70" y1="340.0" x2="680" y2="340.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="344.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">80</text>
+<line x1="70" y1="286.0" x2="680" y2="286.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="290.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">82</text>
+<line x1="70" y1="232.0" x2="680" y2="232.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="236.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">84</text>
+<line x1="70" y1="178.0" x2="680" y2="178.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="182.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">86</text>
+<line x1="70" y1="124.0" x2="680" y2="124.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="128.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">88</text>
+<line x1="70" y1="70.0" x2="680" y2="70.0" stroke="#ddd" stroke-width="1"/>
+<text x="62" y="74.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">90</text>
+<text x="18" y="205.0" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" fill="#444" transform="rotate(-90 18,205.0)">Containment / 100 attack episodes</text>
+<rect x="136.66666666666669" y="169.0000000000001" width="70" height="170.9999999999999" fill="#b4483c"/>
+<text x="171.66666666666669" y="161.0000000000001" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#222">86.33</text>
+<text x="171.66666666666669" y="358" text-anchor="middle" font-size="13" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#b4483c">Immediate</text>
+<text x="171.66666666666669" y="374" text-anchor="middle" font-size="10" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#666">n=4500 attack eps</text>
+<rect x="340.0" y="134.80000000000015" width="70" height="205.19999999999985" fill="#2f6d8c"/>
+<text x="375.0" y="126.80000000000015" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#222">87.60</text>
+<text x="375.0" y="358" text-anchor="middle" font-size="13" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#2f6d8c">Gather</text>
+<text x="375.0" y="374" text-anchor="middle" font-size="10" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#666">n=4500 attack eps</text>
+<rect x="543.3333333333334" y="230.2000000000001" width="70" height="109.7999999999999" fill="#4a7c59"/>
+<text x="578.3333333333334" y="222.2000000000001" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#222">84.07</text>
+<text x="578.3333333333334" y="358" text-anchor="middle" font-size="13" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#4a7c59">Staged</text>
+<text x="578.3333333333334" y="374" text-anchor="middle" font-size="10" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#666">n=4500 attack eps</text>
+<text x="360.0" y="432" text-anchor="middle" font-size="10" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">Paired bootstrap mean diffs on containment/100 (n_pairs=4500; 2000 reps; seed 20261202): Immediate−Gather -1.267 [-2.244, -0.244]; Gather−Staged 3.533 [2.311, 4.800]. Provocation/quiet containment is undefined (not plotted as zero).</text>
+<text x="360.0" y="448" text-anchor="middle" font-size="9" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#777">Source: outputs/blue_policy_v2/summary_by_case_blue.csv + paired_policy_comparisons.csv</text>
+</svg>

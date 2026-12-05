@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500" role="img" aria-labelledby="title desc">
+<title id="title">Containment versus provocation work-loss trade-off</title>
+<desc id="desc">Scatter of genuine containment against provocation blue-only loss.</desc>
+<rect width="100%" height="100%" fill="#f7f7f4"/>
+<text x="360.0" y="28" text-anchor="middle" font-size="16" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="600" fill="#222">Figure 3. Containment vs provocation work-loss trade-off (synthetic)</text>
+<text x="360.0" y="48" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">Stage 4 scripted Red · lower-right is worse on both axes shown</text>
+<line x1="80" y1="70" x2="80" y2="390" stroke="#666" stroke-width="1"/>
+<line x1="80" y1="390" x2="680" y2="390" stroke="#666" stroke-width="1"/>
+<line x1="80.0" y1="70" x2="80.0" y2="390" stroke="#eee" stroke-width="1"/>
+<text x="80.0" y="408" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">15</text>
+<line x1="230.0" y1="70" x2="230.0" y2="390" stroke="#eee" stroke-width="1"/>
+<text x="230.0" y="408" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">20</text>
+<line x1="380.0" y1="70" x2="380.0" y2="390" stroke="#eee" stroke-width="1"/>
+<text x="380.0" y="408" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">25</text>
+<line x1="530.0" y1="70" x2="530.0" y2="390" stroke="#eee" stroke-width="1"/>
+<text x="530.0" y="408" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">30</text>
+<line x1="680.0" y1="70" x2="680.0" y2="390" stroke="#eee" stroke-width="1"/>
+<text x="680.0" y="408" text-anchor="middle" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">35</text>
+<line x1="80" y1="390.0" x2="680" y2="390.0" stroke="#eee" stroke-width="1"/>
+<text x="72" y="394.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">82</text>
+<line x1="80" y1="310.0" x2="680" y2="310.0" stroke="#eee" stroke-width="1"/>
+<text x="72" y="314.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">84</text>
+<line x1="80" y1="230.0" x2="680" y2="230.0" stroke="#eee" stroke-width="1"/>
+<text x="72" y="234.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">86</text>
+<line x1="80" y1="150.0" x2="680" y2="150.0" stroke="#eee" stroke-width="1"/>
+<text x="72" y="154.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">88</text>
+<line x1="80" y1="70.0" x2="680" y2="70.0" stroke="#eee" stroke-width="1"/>
+<text x="72" y="74.0" text-anchor="end" font-size="11" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">90</text>
+<text x="360.0" y="430" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#444">Provocation blue-only loss / 100 attempts (lower better)</text>
+<text x="22" y="230.0" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" fill="#444" transform="rotate(-90 22,230.0)">Genuine containment / 100 attack episodes (higher better)</text>
+<circle cx="222.4" cy="166.0" r="9" fill="#2f6d8c"/>
+<text x="234.37990612204132" y="170.00000000000023" text-anchor="start" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#222">Gather (87.6, 19.7)</text>
+<circle cx="325.3" cy="216.7" r="9" fill="#b4483c"/>
+<text x="337.34605013482474" y="220.66666666666686" text-anchor="start" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#222">Immediate (86.3, 23.2)</text>
+<circle cx="576.9" cy="307.3" r="9" fill="#4a7c59"/>
+<text x="588.8857152368587" y="311.3333333333335" text-anchor="start" font-size="12" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#222">Staged (84.1, 31.6)</text>
+<text x="360.0" y="464" text-anchor="middle" font-size="10" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#555">Each point uses matched Stage 4 aggregates: provocation n=4500 episodes/policy; genuine n=4500 attack episodes/policy. Illustrative Pareto front for (max containment, min provocation loss) is Gather in this matrix — not a claim of universal superiority. Source: summary_by_case_blue.csv (same values as section7_containment_vs_work_loss.svg).</text>
+<text x="360.0" y="484" text-anchor="middle" font-size="9" font-family="IBM Plex Sans, Segoe UI, Helvetica, Arial, sans-serif" font-weight="normal" fill="#777">Companion of outputs/blue_policy_v2/section7_containment_vs_work_loss.svg</text>
+</svg>

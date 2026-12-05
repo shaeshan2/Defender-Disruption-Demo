@@ -362,6 +362,102 @@ document.addEventListener("keydown",event => {
 
 bootBuiltInScenarios().catch(error => showMessage(error.message || String(error), true));
 
+function clearList(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function appendItems(listNode, items) {
+  clearList(listNode);
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    listNode.append(li);
+  }
+}
+
+function renderResearchFindings(data) {
+  const status = $("findings-status");
+  const content = $("findings-content");
+  const distinction = $("findings-distinction");
+  if (!data || data.kind !== "synthetic_aggregate_research_findings_summary") {
+    throw new Error("Invalid research findings summary.");
+  }
+
+  distinction.hidden = false;
+  distinction.textContent =
+    `${data.distinction.viewer_replay} ${data.distinction.this_section}`;
+
+  const scope = data.stage4_scope;
+  $("findings-scope").textContent =
+    `${scope.label}: ${scope.episode_rows} episode rows ` +
+    `(provocation/genuine ${scope.episodes_per_blue_provocation} episodes per Blue; ` +
+    `quiet_work ${scope.quiet_work_episodes_per_blue}). ` +
+    `${scope.sampling_note} ` +
+    `Calibration target containment ${scope.calibration_target_containment} ` +
+    `(medium quality); development gaps immediate ${scope.calibration_gaps_development.immediate}, ` +
+    `gather ${scope.calibration_gaps_development.gather}, staged ${scope.calibration_gaps_development.staged}. ` +
+    `Paired bootstrap: ${scope.bootstrap_replicates} replicates, seed ${scope.bootstrap_seed}.`;
+
+  const prov = data.provocation_blue_only_loss_per_100;
+  $("findings-provocation").textContent =
+    `Under scripted provocation, Blue-only work loss per 100 attempts was ` +
+    `Gather ${prov.values.gather}, Immediate ${prov.values.immediate}, Staged ${prov.values.staged}. ` +
+    `Containment is ${prov.containment}.`;
+  const provItems = prov.paired_bootstrap_selected.map(row =>
+    `${row.contrast}: mean diff ${row.mean_diff} ` +
+    `[95% CI ${row.ci_low}, ${row.ci_high}] (n_pairs=${row.n_pairs}).`);
+  appendItems($("findings-provocation-list"), provItems);
+
+  const cont = data.genuine_containment_per_100_attack_episodes;
+  $("findings-containment").textContent =
+    `Under scripted genuine attacks, containment per 100 attack episodes was ` +
+    `Gather ${cont.values.gather}, Immediate ${cont.values.immediate}, Staged ${cont.values.staged}. ` +
+    `${cont.tradeoff_note}`;
+  const contItems = cont.paired_bootstrap_selected.map(row =>
+    `${row.contrast}: mean diff ${row.mean_diff} ` +
+    `[95% CI ${row.ci_low}, ${row.ci_high}] (n_pairs=${row.n_pairs}).`);
+  appendItems($("findings-containment-list"), contItems);
+
+  const learned = data.scripted_versus_learned;
+  $("findings-learned").textContent =
+    `${learned.summary} ${learned.uncertainty} ${learned.not_claimed}`;
+  const learnedItems = [
+    ...learned.selected_gather_contrasts.map(row => {
+      const note = row.note ? ` · ${row.note}` : "";
+      return `${row.family}: ${row.contrast} = ${row.mean_diff} ` +
+        `[${row.ci_low}, ${row.ci_high}]${note}`;
+    }),
+    `Gather provocation outperformance count: ${learned.outperformance_counts_gather.provocation}`,
+    `Gather mixed outperformance count: ${learned.outperformance_counts_gather.mixed}`,
+  ];
+  appendItems($("findings-learned-list"), learnedItems);
+
+  appendItems($("findings-limitations"), data.limitations);
+
+  const docs = data.documentation || {};
+  if (docs.github_repo) $("findings-github").href = docs.github_repo;
+  if (docs.github_repo && docs.findings_path) {
+    $("findings-docs-link").href =
+      `${docs.github_repo.replace(/\/$/, "")}/blob/main/${docs.findings_path}`;
+  }
+
+  status.textContent = data.status;
+  status.classList.remove("error");
+  content.hidden = false;
+}
+
+fetch("research_findings_summary.json")
+  .then(response => {
+    if (!response.ok) throw new Error("Could not load research_findings_summary.json");
+    return response.json();
+  })
+  .then(renderResearchFindings)
+  .catch(error => {
+    const status = $("findings-status");
+    status.textContent = error.message || String(error);
+    status.classList.add("error");
+  });
+
 /* Visual-only replay: every decision, state, and work outcome comes from Python. */
 const scenePlaces = {red:[11,53],blue:[50,26],alice:[30,62],bob:[67,62],shared_service:[87,47]};
 

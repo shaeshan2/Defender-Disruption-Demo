@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic_aggregate_research_findings_summary",
+  "status": "synthetic simulator findings — not a real-enterprise effectiveness estimate",
+  "distinction": {
+    "viewer_replay": "The operations floor above plays one illustrative recorded episode (locked Stage 6 seed). It is not an aggregate experiment result.",
+    "this_section": "Numbers below are frozen Stage 4/5 aggregates from outputs/blue_policy_v2/. They are not computed from the currently selected demonstration episode."
+  },
+  "documentation": {
+    "github_repo": "https://github.com/shaeshan2/Defender-Disruption-Demo",
+    "methodology_path": "docs/RESEARCH_METHODOLOGY.md",
+    "findings_path": "outputs/blue_policy_v2/section7_discussion_package.md",
+    "reproducibility_path": "outputs/blue_policy_v2/stage6_reproducibility.md",
+    "results_summary_path": "outputs/blue_policy_v2/results_summary.md"
+  },
+  "provenance": {
+    "protocol": "blue_policy_v2",
+    "source_revision_stage4": "074997055e30670db515e086eb7e4d7613e7356b",
+    "primary_sources": [
+      "outputs/blue_policy_v2/summary_by_case_blue.csv",
+      "outputs/blue_policy_v2/paired_policy_comparisons.csv",
+      "outputs/blue_policy_v2/analysis_metadata.json",
+      "outputs/blue_policy_v2/results_summary.md",
+      "outputs/blue_policy_v2/calibration.json",
+      "outputs/blue_policy_v2/section7_scripted_vs_learned.csv",
+      "outputs/blue_policy_v2/red_comparison_summary.md",
+      "outputs/blue_policy_v2/section7_discussion_package.md"
+    ]
+  },
+  "stage4_scope": {
+    "label": "Stage 4 — Blue policies under scripted Red",
+    "episode_rows": 28500,
+    "episodes_per_blue_provocation": 4500,
+    "episodes_per_blue_genuine": 4500,
+    "quiet_work_episodes_per_blue": 500,
+    "sampling_note": "Episode rows are matched across Blue policies. Uncertainty uses paired bootstrap on matched (case, target, quality, seed) episodes — not independent random samples of 28500 units.",
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20261202,
+    "calibration_target_containment": 0.85,
+    "calibration_quality": "medium",
+    "calibration_gaps_development": {
+      "immediate": 0.025,
+      "gather": 0.025,
+      "staged": 0.0125
+    }
+  },
+  "provocation_blue_only_loss_per_100": {
+    "case": "provocation",
+    "unit": "Blue-only lost legitimate work / 100 attempted requests",
+    "containment": "undefined (zero genuine attack attempts — not the same as zero containment)",
+    "values": {
+      "gather": 19.746,
+      "immediate": 23.178,
+      "staged": 31.563
+    },
+    "paired_bootstrap_selected": [
+      {
+        "contrast": "Immediate − Gather",
+        "metric": "blue_loss_per_100",
+        "n_pairs": 4500,
+        "mean_diff": 3.415,
+        "ci_low": 3.173,
+        "ci_high": 3.650
+      }
+    ]
+  },
+  "genuine_containment_per_100_attack_episodes": {
+    "case": "genuine",
+    "unit": "Contained episodes / 100 attack episodes",
+    "values": {
+      "gather": 87.6,
+      "immediate": 86.333,
+      "staged": 84.067
+    },
+    "paired_bootstrap_selected": [
+      {
+        "contrast": "Gather − Staged",
+        "metric": "containment",
+        "n_pairs": 4500,
+        "mean_diff": 3.533,
+        "ci_low": 2.311,
+        "ci_high": 4.8
+      }
+    ],
+    "tradeoff_note": "Staged has lower blue-only loss under genuine attacks (18.468 / 100) than Gather (21.329) in this matrix, with lower containment. Gather is not claimed universally superior."
+  },
+  "scripted_versus_learned": {
+    "label": "Stage 5 — scripted versus learned Red (exploratory)",
+    "summary": "Provocation-only Q-learning does not reliably beat all fixed provocation scripts on Blue disruption (several Gather contrasts are inconclusive or mixed). Mixed-objective learning increases Blue-only loss relative to the scripted genuine/mixed baselines reported in the Stage 5 package.",
+    "uncertainty": "Learned uncertainty clustered by independent training seed (n_learned_clusters=5); scripted baselines bootstrap over evaluation seeds (n_scripted_seeds=100); 2000 replicates.",
+    "selected_gather_contrasts": [
+      {
+        "family": "provocation",
+        "contrast": "learned_provocation − scripted_provoke_alice",
+        "metric": "blue_loss_per_100",
+        "mean_diff": -2.111,
+        "ci_low": -4.273,
+        "ci_high": 0.027,
+        "note": "interval crosses zero (inconclusive at this contrast)"
+      },
+      {
+        "family": "provocation",
+        "contrast": "learned_provocation − scripted_provoke_bob",
+        "metric": "blue_loss_per_100",
+        "mean_diff": -2.124,
+        "ci_low": -4.231,
+        "ci_high": -0.089
+      },
+      {
+        "family": "mixed",
+        "contrast": "learned_mixed − scripted_mixed_classic",
+        "metric": "blue_loss_per_100",
+        "mean_diff": 12.759,
+        "ci_low": 10.36,
+        "ci_high": 15.204,
+        "note": "positive ⇒ learned caused more Blue-only loss than this script"
+      }
+    ],
+    "outperformance_counts_gather": {
+      "provocation": "beats 0/4 scripts, worse than 1, inconclusive 3",
+      "mixed": "beats 4/4 scripts on Blue-loss disruption objective (higher Blue loss), not a general superiority claim"
+    },
+    "not_claimed": "Learned Red does not consistently outperform fixed scripts across families; results are synthetic and exploratory."
+  },
+  "limitations": [
+    "Synthetic environment with pedagogical thresholds and unvalidated telemetry noise.",
+    "Blue policies are fixed rules, not trained RL defenders.",
+    "Calibration gaps remain; policies are not perfectly containment-matched.",
+    "Stage 4 ranking uses scripted Red; Stage 5 learned comparisons use few training seeds.",
+    "Bootstrap/clustered intervals describe simulator resampling uncertainty, not real-world transportability.",
+    "Do not treat the live replay episode as the experiment result."
+  ]
+}
