@@ -202,11 +202,11 @@ Synthetic Gaussian noise levels `low` / `medium` / `high` (`_SIGMA` in [`simcore
 
 ## Preliminary experimental results
 
-**Scope.** Numbers below are **synthetic simulator findings** from the Blue-policy v2 pipeline (Stages 4–5), packaged for discussion drafting. They are not enterprise SOC measurements. Bootstrap intervals describe uncertainty under the simulator’s paired/clustered resampling — not transportability to real networks. Full write-up: [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md).
+**Scope.** Numbers and figures below are **synthetic simulator findings** from the Blue-policy v2 pipeline (Stages 4–5). They are not enterprise SOC measurements. Paired-bootstrap / clustered intervals describe uncertainty under the simulator’s resampling design — not transportability to real networks. Full write-up: [`outputs/blue_policy_v2/section7_discussion_package.md`](outputs/blue_policy_v2/section7_discussion_package.md). Presentation SVGs in [`assets/figures/`](assets/figures/) are derived from frozen v2 CSVs via [`package_research_figures.py`](package_research_figures.py) (stdlib; no experiment rerun).
 
 ### Stage 4 — Blue policies under scripted Red (28 500 episode rows)
 
-Calibration gaps on development seeds (distance from target containment 0.85): immediate `0.025`, gather `0.025`, staged `0.0125` ([`results_summary.md`](outputs/blue_policy_v2/results_summary.md)).
+Calibration gaps on development seeds (distance from target containment 0.85): immediate `0.025`, gather `0.025`, staged `0.0125` ([`results_summary.md`](outputs/blue_policy_v2/results_summary.md)). Episode rows are not independent experimental units for uncertainty: paired bootstrap uses matched `(case, target, quality, seed)` episodes (`n_pairs=4500` within provocation or genuine; 2000 replicates; seed `20261202`; [`analysis_metadata.json`](outputs/blue_policy_v2/analysis_metadata.json)).
 
 | Case | Blue | Blue-only loss / 100 attempts | Containment / 100 attack eps | Success % |
 |---|---|---:|---:|---:|
@@ -218,16 +218,26 @@ Calibration gaps on development seeds (distance from target containment 0.85): i
 | genuine | immediate | 20.86 | 86.33 | 78.51 |
 | genuine | staged | 18.47 | 84.07 | 80.82 |
 
+![Provocation blue-only work loss across Blue policies](assets/figures/fig_provocation_blue_loss.svg)
+
+*Interpretation.* Under scripted provocation, Gather shows the lowest Blue-only work loss per 100 attempts in this matrix (19.75 vs Immediate 23.18 and Staged 31.56; `n=4500` episodes/policy). Paired Immediate−Gather difference **3.415** \[95% CI 3.173, 3.650\]. Containment is **undefined** here (zero attack attempts) — not plotted as zero. Absolute bars have no invented level CIs.
+
+![Genuine containment versus provocation work-loss trade-off](assets/figures/fig_containment_vs_provocation_loss.svg)
+
+*Interpretation.* Gather sits at the observed Stage 4 corner of higher genuine containment (87.6 / 100 attack eps) with lower provocation Blue-only loss (19.7 / 100 attempts). Staged preserves more work under genuine attacks (blue-loss/100 = 18.47) but has lower containment (84.07) and much higher provocation loss. This is an **illustrative** trade-off in the synthetic matrix — **not** a claim that Gather is universally superior. Companion: [`fig_genuine_containment.svg`](assets/figures/fig_genuine_containment.svg); original analysis SVG: [`section7_containment_vs_work_loss.svg`](outputs/blue_policy_v2/section7_containment_vs_work_loss.svg).
+
 Selected paired-bootstrap contrasts (simulator; 2000 replicates; seed `20261202`):
 
 - Provocation blue-loss/100, Immediate − Gather: **3.415** \[95% CI 3.173, 3.650\]
 - Genuine containment/100, Gather − Staged: **3.533** \[95% CI 2.311, 4.800\]
 
-Illustrative ranking rule (TOLERANCE = 0.05 design assumption, not validated): among policies near best observed genuine containment, prefer lowest provocation blue-only loss → **gather**. Pareto front for (max genuine containment, min provocation blue loss) also lists **gather**. See [`section7_containment_vs_work_loss.svg`](outputs/blue_policy_v2/section7_containment_vs_work_loss.svg).
+Illustrative ranking rule (TOLERANCE = 0.05 design assumption, not validated): among policies near best observed genuine containment, prefer lowest provocation blue-only loss → **gather** in this run.
 
 ### Stage 5 — Scripted versus learned Red (exploratory)
 
-Under provocation-only learning, Q-learning Red does **not** reliably beat all fixed provocation scripts on Blue disruption; several Gather contrasts are inconclusive or mixed. Under mixed-objective learning, learned Red often increases Blue-only loss **and** compromise frequency relative to scripted genuine/mixed baselines. Details and CIs: [`red_comparison_summary.md`](outputs/blue_policy_v2/red_comparison_summary.md), [`section7_scripted_vs_learned.csv`](outputs/blue_policy_v2/section7_scripted_vs_learned.csv).
+![Gather learned-minus-scripted blue-loss differences with clustered bootstrap CIs](assets/figures/fig_scripted_vs_learned_gather.svg)
+
+*Interpretation.* For Gather, provocation-only Q-learning does **not** reliably beat all fixed provocation scripts on Blue disruption (several intervals cross zero or are mixed). Mixed-objective learning increases Blue-only loss relative to the scripted genuine/mixed baselines shown (intervals above zero). Uncertainty is clustered by independent training seed (`n_learned_clusters=5`) with scripted evaluation-seed bootstraps (`n_scripted_seeds=100`). **Do not** read this as “learned Red consistently outperforms fixed scripts.” Details: [`red_comparison_summary.md`](outputs/blue_policy_v2/red_comparison_summary.md), [`section7_scripted_vs_learned.csv`](outputs/blue_policy_v2/section7_scripted_vs_learned.csv).
 
 ### Legacy descriptive pilot
 
@@ -309,8 +319,10 @@ Presentation notes for meetings: [`PROFESSOR_MEETING_GUIDE.md`](PROFESSOR_MEETIN
 │   └── replays/                           # built-in Stage 6 illustration JSON + manifest
 ├── assets/
 │   ├── diagrams/system-architecture.svg
+│   ├── figures/                           # presentation SVGs from frozen v2 CSVs
 │   ├── screenshots/                       # README stills
 │   └── gifs/demo.gif                      # README animation (demo.mov gitignored)
+├── package_research_figures.py            # optional stdlib figure packager
 ├── outputs/
 │   ├── results_summary.md                 # legacy descriptive pilot
 │   └── blue_policy_v2/                    # Stages 3–6 artifacts (preferred)

@@ -1,0 +1,50 @@
+{
+  "kind": "synthetic_research_figures",
+  "note": "Presentation SVGs derived from frozen blue_policy_v2 analysis CSVs. No experiment rerun. Absolute level CIs are not invented.",
+  "policy_colors": {
+    "immediate": "#b4483c",
+    "gather": "#2f6d8c",
+    "staged": "#4a7c59"
+  },
+  "figures": [
+    {
+      "file": "fig_provocation_blue_loss.svg",
+      "sources": [
+        "outputs/blue_policy_v2/summary_by_case_blue.csv",
+        "outputs/blue_policy_v2/paired_policy_comparisons.csv"
+      ],
+      "values": "provocation blue_loss_per_100 by blue",
+      "uncertainty": "paired bootstrap CIs on mean differences only"
+    },
+    {
+      "file": "fig_genuine_containment.svg",
+      "sources": [
+        "outputs/blue_policy_v2/summary_by_case_blue.csv",
+        "outputs/blue_policy_v2/paired_policy_comparisons.csv"
+      ],
+      "values": "genuine containment_per_100_attack_episodes by blue",
+      "uncertainty": "paired bootstrap CIs on mean differences only"
+    },
+    {
+      "file": "fig_containment_vs_provocation_loss.svg",
+      "sources": [
+        "outputs/blue_policy_v2/summary_by_case_blue.csv",
+        "outputs/blue_policy_v2/section7_containment_vs_work_loss.svg"
+      ],
+      "values": "scatter of genuine containment vs provocation blue_loss_per_100",
+      "uncertainty": "point aggregates; paired diffs documented in paired_policy_comparisons.csv"
+    },
+    {
+      "file": "fig_scripted_vs_learned_gather.svg",
+      "sources": [
+        "outputs/blue_policy_v2/section7_scripted_vs_learned.csv"
+      ],
+      "values": "Gather learned\u2212scripted blue_loss_per_100",
+      "uncertainty": "clustered bootstrap 95% CI from Stage 5 analysis CSV"
+    }
+  ],
+  "reused_without_rewrite": [
+    "outputs/blue_policy_v2/section7_containment_vs_work_loss.svg",
+    "outputs/blue_policy_v2/pareto_security_availability.svg"
+  ]
+}
