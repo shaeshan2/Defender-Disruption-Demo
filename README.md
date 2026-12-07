@@ -11,7 +11,9 @@
 [![Status](https://img.shields.io/badge/Status-synthetic%20simulator-C92A2A)](AGENTS.md)
 [![Live demo](https://img.shields.io/badge/Live%20demo-Vercel-000000?logo=vercel&logoColor=white)](https://defender-disruption-demo-viewer.vercel.app/)
 
-**[Live Interactive Demo →](https://defender-disruption-demo-viewer.vercel.app/)** · [Research methodology](docs/RESEARCH_METHODOLOGY.md) · [v2 experimental findings](outputs/blue_policy_v2/section7_discussion_package.md) · [Reproducibility / seeds](outputs/blue_policy_v2/stage6_reproducibility.md)
+**[Live Interactive Demo →](https://defender-disruption-demo-viewer.vercel.app/)** · **[Read the Full Research Paper (PDF)](docs/research-paper.pdf)** · [Research methodology](docs/RESEARCH_METHODOLOGY.md) · [v2 experimental findings](outputs/blue_policy_v2/section7_discussion_package.md) · [Reproducibility / seeds](outputs/blue_policy_v2/stage6_reproducibility.md)
+
+The linked PDF is a completed academic research manuscript. It is not a formally published or peer-reviewed paper.
 
 > **Research status.** This repository implements a reproducible, corporate-inspired *simulation* for Section 6 of the manuscript *Evaluating Uncertainty-Aware Response Strategies Against Attacker-Induced Defensive Disruption*. It is **not** a live network product, malware toolkit, or validated enterprise SOC evaluation. Thresholds, telemetry noise, and workloads are synthetic. Reported numbers describe simulator behaviour under fixed seeds; they are **not** real-world effectiveness estimates. The public viewer plays **recorded Python outcomes** — it does not train agents or run live reinforcement learning in the browser.
 
